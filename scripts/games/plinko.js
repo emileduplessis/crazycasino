@@ -995,12 +995,23 @@ function gameLoop(timestamp) {
   updateHud();
   draw();
 
+  // Stop redrawing once nothing on the board is moving; the next drop restarts it
+  const isAnimating = balls.length > 0
+    || bins.some(bin => bin.flashRemaining > 0)
+    || pegs.some(peg => peg.recoilOffset || peg.recoilVelocity);
+
+  if (!isAnimating) {
+    running = false;
+    return;
+  }
+
   requestAnimationFrame(gameLoop);
 }
 
 function startLoop() {
   if (running) return;
   running = true;
+  lastTs = 0;
   requestAnimationFrame(gameLoop);
 }
 
@@ -1036,6 +1047,7 @@ function dropSingleBall() {
 
   updateCredits(-validBet);
   spawnBall(validBet);
+  startLoop();
   setStatus(`Dropped 1 ball • ${getDifficultyConfig().label}`);
   updateHud();
   updateStatsPanel();
@@ -1167,9 +1179,11 @@ document.addEventListener('DOMContentLoaded', () => {
   difficultySelect.value = currentDifficulty;
 
   resizeCanvas();
-  startLoop();
   updateAutoSpeedDisplay();
   updateHud();
   setDifficulty(currentDifficulty, false);
   updateStatsPanel();
+
+  // Redraw the labels once their font has loaded
+  document.fonts.load('bold 16px Inter').then(draw, draw);
 });

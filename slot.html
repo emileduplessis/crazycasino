@@ -6,8 +6,8 @@
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/styles.css" />
-  <link rel="stylesheet" href="styles/slot.css?v=20260403" />
+  <link rel="stylesheet" href="styles/shared/styles.css" />
+  <link rel="stylesheet" href="styles/games/slot.css" />
   <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -18,7 +18,7 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
+    <script src="scripts/shared/layout.js"></script>
 <main class="main-content"> 
       <div class="game-page-hero">
         <h2>Slot</h2>
@@ -141,7 +141,7 @@
                 <ul>
                   <li>Match 3 or more identical symbols in valid lines.</li>
                   <li>Horizontal, vertical, and diagonal lines can all pay.</li>
-                  <li>Symbol base for 3-line payout: fruit x1, 🔔/💎 x2, and <span id="secretPatternToggle7" class="secret-seven-toggle" role="button" tabindex="0" aria-label="Toggle pattern test buttons">7️⃣</span> x7.</li>
+                  <li>Symbol base for 3-line payout: fruit x0.6, 🔔/💎 x1.3, and <span id="secretPatternToggle7" class="secret-seven-toggle" role="button" tabindex="0" aria-label="Toggle pattern test buttons">7️⃣</span> x5.5.</li>
                   <li>Eye shape pays x8 of the symbol base when all required cells match.</li>
                   <li>Special shapes pay higher multipliers.</li>
                   <li>Multiple winning patterns stack in one spin.</li>
@@ -169,7 +169,7 @@
       </aside>
     </main>
   </div>
-<script src="scripts/main.js?v=20260403"></script>
-  <script src="scripts/slot.js?v=20260403"></script>
+<script src="scripts/shared/main.js"></script>
+  <script src="scripts/games/slot.js"></script>
 </body>
 </html>

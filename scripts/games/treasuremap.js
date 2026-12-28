@@ -11,21 +11,23 @@ let difficulty = 'easy';
 let mapSize = 'small';
 let lastGameResult = null;
 
+// Average share of bets paid back, whichever tile the player cashes out on.
+const HOUSE_RETURN = 0.96;
+// A treasure tile grows the multiplier this many times more than a safe tile.
+const TREASURE_WEIGHT = 1.4;
+
 const mapSizeSettings = {
     small: {
         side: 4,
-        label: '4 x 4',
-        sizeBoost: 0.00
+        label: '4 x 4'
     },
     medium: {
         side: 5,
-        label: '5 x 5',
-        sizeBoost: 0.18
+        label: '5 x 5'
     },
     large: {
         side: 6,
-        label: '6 x 6',
-        sizeBoost: 0.35
+        label: '6 x 6'
     }
 };
 
@@ -33,26 +35,17 @@ const difficultySettings = {
     easy: {
         label: 'Easy',
         trapRate: 0.18,
-        treasureRate: 0.22,
-        safeStep: 0.10,
-        treasureBonus: 0.18,
-        maxMultiplier: 4.6
+        treasureRate: 0.22
     },
     medium: {
         label: 'Medium',
         trapRate: 0.24,
-        treasureRate: 0.20,
-        safeStep: 0.14,
-        treasureBonus: 0.24,
-        maxMultiplier: 6.4
+        treasureRate: 0.20
     },
     hard: {
         label: 'Hard',
         trapRate: 0.30,
-        treasureRate: 0.18,
-        safeStep: 0.18,
-        treasureBonus: 0.30,
-        maxMultiplier: 8.6
+        treasureRate: 0.18
     }
 };
 
@@ -156,7 +149,11 @@ function initializeGame() {
         gameBoard.push({ type: 'safe', revealed: false });
     }
 
-    gameBoard = gameBoard.sort(() => Math.random() - 0.5);
+    // Fisher-Yates shuffle, so every layout is equally likely
+    for (let index = gameBoard.length - 1; index > 0; index--) {
+        const swap = Math.floor(Math.random() * (index + 1));
+        [gameBoard[index], gameBoard[swap]] = [gameBoard[swap], gameBoard[index]];
+    }
     revealedTiles = [];
     currentMultiplier = 1.0;
 
@@ -167,7 +164,7 @@ function initializeGame() {
 
 function refreshPreviewBoard() {
     initializeGame();
-    updateMultiplierFromState();
+    updateMultiplierDisplay();
     updateStats();
 }
 
@@ -217,18 +214,20 @@ function getRevealedCountByType(type) {
     return gameBoard.filter(tile => tile.revealed && tile.type === type).length;
 }
 
-function updateMultiplierFromState() {
-    const difficultyProfile = difficultySettings[difficulty];
-    const sizeProfile = mapSizeSettings[mapSize];
-    const treasureHits = getRevealedCountByType('treasure');
-    const safeHits = getRevealedCountByType('safe');
-    const computedMultiplier = 1
-        + sizeProfile.sizeBoost
-        + (safeHits * difficultyProfile.safeStep)
-        + (treasureHits * (difficultyProfile.safeStep + difficultyProfile.treasureBonus));
+// How much revealing a tile of this type grows the multiplier, given what is still hidden.
+// On average the growth exactly offsets the risk of the reveal.
+function getRevealGrowth(type, hidden) {
+    const total = hidden.trap + hidden.treasure + hidden.safe;
+    const safeGrowth = total / (hidden.safe + hidden.treasure * TREASURE_WEIGHT);
+    return type === 'treasure' ? safeGrowth * TREASURE_WEIGHT : safeGrowth;
+}
 
-    currentMultiplier = Math.min(difficultyProfile.maxMultiplier, parseFloat(computedMultiplier.toFixed(2)));
-    updateMultiplierDisplay();
+function getHiddenCounts() {
+    const hidden = { trap: 0, treasure: 0, safe: 0 };
+    gameBoard.forEach(tile => {
+        if (!tile.revealed) hidden[tile.type]++;
+    });
+    return hidden;
 }
 
 function revealTile(index) {
@@ -236,6 +235,7 @@ function revealTile(index) {
         return;
     }
 
+    const hiddenBefore = getHiddenCounts();
     gameBoard[index].revealed = true;
     revealedTiles.push(index);
 
@@ -246,7 +246,12 @@ function revealTile(index) {
         return;
     }
 
-    updateMultiplierFromState();
+    if (revealedTiles.length === 1) {
+        currentMultiplier = HOUSE_RETURN;
+    }
+    currentMultiplier *= getRevealGrowth(tile.type, hiddenBefore);
+    updateMultiplierDisplay();
+    updateCashOutButton();
 
     if (tile.type === 'treasure') {
         displayMessage('💎 Treasure found! Multiplier boosted.', 'success');
@@ -256,6 +261,15 @@ function revealTile(index) {
 
     updateStats();
     renderGrid();
+
+    // Only traps are left: nothing more to win, so cash out for the player
+    if (hiddenBefore.treasure + hiddenBefore.safe === 1) {
+        cashOut();
+    }
+}
+
+function updateCashOutButton() {
+    document.getElementById('cashout-game-btn').disabled = revealedTiles.length === 0;
 }
 
 function updateStats() {
@@ -324,13 +338,14 @@ function startGame() {
     document.getElementById('cashout-game-btn').style.display = '';
 
     initializeGame();
-    updateMultiplierFromState();
+    updateMultiplierDisplay();
+    updateCashOutButton();
     updateStats();
     displayMessage('Game started! Pick a tile to reveal.', 'warning');
 }
 
 function cashOut() {
-    if (!gameActive) {
+    if (!gameActive || revealedTiles.length === 0) {
         return;
     }
 

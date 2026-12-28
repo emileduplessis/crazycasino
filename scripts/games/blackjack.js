@@ -4,13 +4,11 @@ let gameState = {
   dealerHand: [],
   playerHand: [],
   splitHand: [],
-  currentBet: 0,
+  bets: { player: 0, split: 0 }, // Each hand carries its own stake
   isPlaying: false,
   isSplit: false,
   currentHand: 'player', // 'player' or 'split'
-  dealerRevealed: false,
-  canDoubleDown: true,
-  canSplit: false
+  busy: false // True while a hand is resolving, so extra clicks are ignored
 };
 
 // Helper: Get card value
@@ -111,6 +109,42 @@ function setButtonState(buttonId, enabled) {
   if (btn) btn.disabled = !enabled;
 }
 
+function getActiveHand() {
+  return gameState.currentHand === 'player' ? gameState.playerHand : gameState.splitHand;
+}
+
+function getActiveBet() {
+  return gameState.bets[gameState.currentHand];
+}
+
+function updateBetDisplay() {
+  const total = gameState.bets.player + gameState.bets.split;
+  document.getElementById("current-bet").textContent = total.toFixed(2);
+}
+
+function canAct() {
+  return gameState.isPlaying && !gameState.busy;
+}
+
+function canDoubleDown() {
+  return getActiveHand().length === 2 && getActiveBet() <= credits;
+}
+
+function canSplit() {
+  const hand = gameState.playerHand;
+  return !gameState.isSplit && hand.length === 2 &&
+    hand[0].rank === hand[1].rank && gameState.bets.player <= credits;
+}
+
+// Helper: Lock or unlock the action buttons
+function setBusy(busy) {
+  gameState.busy = busy;
+  setButtonState("hit-btn", !busy);
+  setButtonState("stand-btn", !busy);
+  setButtonState("double-btn", !busy && canDoubleDown());
+  setButtonState("split-btn", !busy && canSplit());
+}
+
 // Helper: Show message
 function showMessage(msg) {
   const msgEl = document.getElementById("blackjack-message");
@@ -131,6 +165,8 @@ function setAllIn() {
 
 // Deal Cards - Start new game
 function dealCards() {
+  if (gameState.isPlaying) return;
+
   const betAmount = parseFloat(document.getElementById("bet-amount").value);
   
   if (isNaN(betAmount) || betAmount <= 0) {
@@ -145,10 +181,10 @@ function dealCards() {
   
   // Deduct bet from credits
   updateCredits(-betAmount);
-  gameState.currentBet = betAmount;
+  gameState.bets = { player: betAmount, split: 0 };
   
   // Update UI
-  document.getElementById("current-bet").textContent = betAmount.toFixed(2);
+  updateBetDisplay();
   showBlock("betting-section", false);
   showElement("game-info", true);
   showBlock("game-table", true);
@@ -159,8 +195,6 @@ function dealCards() {
   gameState.isPlaying = true;
   gameState.isSplit = false;
   gameState.currentHand = 'player';
-  gameState.dealerRevealed = false;
-  gameState.canDoubleDown = true;
   
   // Deal initial cards
   gameState.playerHand = [
@@ -179,146 +213,109 @@ function dealCards() {
   
   renderHands();
   
-  // Check for split possibility
-  gameState.canSplit = gameState.playerHand[0].rank === gameState.playerHand[1].rank && 
-                       gameState.currentBet <= credits;
-  
-  // Enable buttons
-  setButtonState("hit-btn", true);
-  setButtonState("stand-btn", true);
-  setButtonState("double-btn", gameState.currentBet <= credits);
-  setButtonState("split-btn", gameState.canSplit);
-  
   // Check for instant blackjack
   if (isBlackjack(gameState.playerHand)) {
     showMessage("🎉 Blackjack! Checking dealer...");
+    setBusy(true);
     setTimeout(() => revealDealerAndSettle(), 800);
   } else {
+    setBusy(false);
     showMessage("Your turn. Hit or Stand?");
+  }
+}
+
+// Move on from the current hand: to the split hand if it is waiting, otherwise to the dealer
+function finishHand() {
+  if (gameState.isSplit && gameState.currentHand === 'player') {
+    gameState.currentHand = 'split';
+    updateDisplay();
+    showMessage("Playing split hand now.");
+    setBusy(false);
+  } else {
+    setTimeout(() => revealDealerAndSettle(), 500);
   }
 }
 
 // Hit - Take another card
 function hit() {
-  const hand = gameState.currentHand === 'player' ? gameState.playerHand : gameState.splitHand;
+  if (!canAct()) return;
+
+  const hand = getActiveHand();
   hand.push(window.CardDeck.drawCard(gameState.deck));
-  
-  gameState.canDoubleDown = false;
-  setButtonState("double-btn", false);
-  
   renderHands();
-  
+
   const total = calculateHandTotal(hand);
-  
+
   if (total > 21) {
+    setBusy(true);
     showMessage(`${gameState.currentHand === 'player' ? 'Your hand' : 'Split hand'} busted!`);
-    
-    if (gameState.isSplit && gameState.currentHand === 'player') {
-      // Switch to split hand
-      setTimeout(() => {
-        gameState.currentHand = 'split';
-        updateDisplay();
-        showMessage("Playing split hand now.");
-        gameState.canDoubleDown = true;
-        setButtonState("double-btn", gameState.currentBet <= credits);
-      }, 1000);
-    } else {
-      // End game
-      setTimeout(() => revealDealerAndSettle(), 1000);
-    }
+    setTimeout(finishHand, 800);
   } else if (total === 21) {
+    setBusy(true);
     showMessage("21! Auto-standing.");
-    setTimeout(() => stand(), 800);
+    setTimeout(finishHand, 800);
+  } else {
+    setBusy(false);
   }
 }
 
 // Stand - Keep current hand
 function stand() {
-  if (gameState.isSplit && gameState.currentHand === 'player') {
-    // Switch to split hand
-    gameState.currentHand = 'split';
-    updateDisplay();
-    showMessage("Playing split hand now.");
-    gameState.canDoubleDown = true;
-    setButtonState("double-btn", gameState.currentBet <= credits);
-  } else {
-    // Reveal dealer and settle
-    setButtonState("hit-btn", false);
-    setButtonState("stand-btn", false);
-    setButtonState("double-btn", false);
-    setButtonState("split-btn", false);
-    
-    setTimeout(() => revealDealerAndSettle(), 500);
-  }
+  if (!canAct()) return;
+
+  setBusy(true);
+  finishHand();
 }
 
-// Double Down - Double bet and take one card
+// Double Down - Double this hand's bet and take one card
 function doubleDown() {
-  if (gameState.currentBet > credits) {
+  if (!canAct() || getActiveHand().length !== 2) return;
+
+  const bet = getActiveBet();
+  if (bet > credits) {
     showPopup("Insufficient credits to double down!");
     return;
   }
-  
-  updateCredits(-gameState.currentBet);
-  gameState.currentBet *= 2;
-  document.getElementById("current-bet").textContent = gameState.currentBet.toFixed(2);
-  
-  const hand = gameState.currentHand === 'player' ? gameState.playerHand : gameState.splitHand;
+
+  updateCredits(-bet);
+  gameState.bets[gameState.currentHand] = bet * 2;
+  updateBetDisplay();
+  setBusy(true);
+
+  const hand = getActiveHand();
   hand.push(window.CardDeck.drawCard(gameState.deck));
-  
   renderHands();
-  
-  const total = calculateHandTotal(hand);
-  
-  if (total > 21) {
+
+  if (calculateHandTotal(hand) > 21) {
     showMessage(`${gameState.currentHand === 'player' ? 'Your hand' : 'Split hand'} busted on double down!`);
-    
-    if (gameState.isSplit && gameState.currentHand === 'player') {
-      setTimeout(() => {
-        gameState.currentHand = 'split';
-        updateDisplay();
-        showMessage("Playing split hand now.");
-        gameState.canDoubleDown = true;
-        setButtonState("double-btn", gameState.currentBet / 2 <= credits);
-      }, 1000);
-    } else {
-      setTimeout(() => revealDealerAndSettle(), 1000);
-    }
-  } else {
-    setTimeout(() => stand(), 800);
   }
+  setTimeout(finishHand, 800);
 }
 
 // Split - Split pair into two hands
 function split() {
-  if (!gameState.canSplit) return;
-  
-  if (gameState.currentBet > credits) {
-    showPopup("Insufficient credits to split!");
-    return;
-  }
-  
-  // Deduct additional bet for split
-  updateCredits(-gameState.currentBet);
-  
+  if (!canAct() || !canSplit()) return;
+
+  // The split hand gets its own bet, equal to the original
+  updateCredits(-gameState.bets.player);
+  gameState.bets.split = gameState.bets.player;
+  updateBetDisplay();
+
   gameState.isSplit = true;
   gameState.splitHand = [gameState.playerHand.pop()];
   gameState.playerHand.push(window.CardDeck.drawCard(gameState.deck));
   gameState.splitHand.push(window.CardDeck.drawCard(gameState.deck));
-  
+
   document.getElementById("split-hand-container").style.display = 'block';
   document.querySelector(".player-section").classList.add("has-split");
-  
-  setButtonState("split-btn", false);
-  
+
   renderHands();
+  setBusy(false);
   showMessage("Playing first hand. Hit or Stand?");
 }
 
 // Reveal dealer cards and settle bets
 function revealDealerAndSettle() {
-  gameState.dealerRevealed = true;
-  
   // Flip dealer's face-down card
   gameState.dealerHand.forEach(card => {
     if (card.options && card.options.faceDown) {
@@ -350,49 +347,46 @@ function dealerDrawCards() {
   }
 }
 
+// Compare one hand with the dealer and return its outcome and payout (stake included)
+function settleHand(cards, bet, dealerTotal, blackjackPays) {
+  const total = calculateHandTotal(cards);
+
+  if (total > 21) return { outcome: 'bust', payout: 0 };
+  if (dealerTotal <= 21 && total < dealerTotal) return { outcome: 'lose', payout: 0 };
+  if (total === dealerTotal) return { outcome: 'push', payout: bet };
+  return {
+    outcome: dealerTotal > 21 ? 'dealer-bust' : 'win',
+    payout: bet * (blackjackPays && isBlackjack(cards) ? 2.5 : 2)
+  };
+}
+
 function settleBets() {
   const dealerTotal = calculateHandTotal(gameState.dealerHand);
-  const playerTotal = calculateHandTotal(gameState.playerHand);
-  
-  let resultMessage = "";
-  let totalWinnings = 0;
-  
-  // Check player hand
-  if (playerTotal > 21) {
-    resultMessage = "You busted! ";
-  } else if (dealerTotal > 21) {
-    resultMessage = "Dealer busted! You win! ";
-    totalWinnings += isBlackjack(gameState.playerHand) ? 
-                     gameState.currentBet * 2.5 : gameState.currentBet * 2;
-  } else if (playerTotal > dealerTotal) {
-    resultMessage = "You win! ";
-    totalWinnings += isBlackjack(gameState.playerHand) ? 
-                     gameState.currentBet * 2.5 : gameState.currentBet * 2;
-  } else if (playerTotal === dealerTotal) {
-    resultMessage = "Push! ";
-    totalWinnings += gameState.currentBet;
-  } else {
-    resultMessage = "Dealer wins! ";
-  }
-  
-  // Check split hand if exists
+
+  const playerMessages = {
+    bust: "You busted! ",
+    lose: "Dealer wins! ",
+    push: "Push! ",
+    'dealer-bust': "Dealer busted! You win! ",
+    win: "You win! "
+  };
+  const splitMessages = {
+    bust: "Split busted!",
+    lose: "Split loses!",
+    push: "Split pushes!",
+    'dealer-bust': "Split wins!",
+    win: "Split wins!"
+  };
+
+  // 21 on a split hand is an ordinary 21, so it does not get the blackjack payout
+  const player = settleHand(gameState.playerHand, gameState.bets.player, dealerTotal, !gameState.isSplit);
+  let resultMessage = playerMessages[player.outcome];
+  let totalWinnings = player.payout;
+
   if (gameState.isSplit) {
-    const splitTotal = calculateHandTotal(gameState.splitHand);
-    
-    if (splitTotal > 21) {
-      resultMessage += "Split busted!";
-    } else if (dealerTotal > 21) {
-      resultMessage += "Split wins!";
-      totalWinnings += gameState.currentBet * 2;
-    } else if (splitTotal > dealerTotal) {
-      resultMessage += "Split wins!";
-      totalWinnings += gameState.currentBet * 2;
-    } else if (splitTotal === dealerTotal) {
-      resultMessage += "Split pushes!";
-      totalWinnings += gameState.currentBet;
-    } else {
-      resultMessage += "Split loses!";
-    }
+    const splitResult = settleHand(gameState.splitHand, gameState.bets.split, dealerTotal, false);
+    resultMessage += splitMessages[splitResult.outcome];
+    totalWinnings += splitResult.payout;
   }
   
   // Award winnings

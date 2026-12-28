@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   
-  <link rel="stylesheet" href="styles/styles.css" />
-  <link rel="stylesheet" href="styles/bank.css" />
+  <link rel="stylesheet" href="styles/shared/styles.css" />
+  <link rel="stylesheet" href="styles/pages/bank.css" />
   <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -19,7 +19,7 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
+    <script src="scripts/shared/layout.js"></script>
 <main class="main-content" style="text-align: left; align-items: left;">
       <h3 style="margin: 0; display: flex;">Bank</h3>
       <section id="loan-section">
@@ -104,7 +104,7 @@
     </main>
 </div>
 
-  <script src="scripts/main.js"></script>
-  <script src="scripts/bank.js"></script>
+  <script src="scripts/shared/main.js"></script>
+  <script src="scripts/pages/bank.js"></script>
 </body>
 </html>

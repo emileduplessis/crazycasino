@@ -6,9 +6,9 @@
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/styles.css" />
-  <link rel="stylesheet" href="styles/cards.css" />
-  <link rel="stylesheet" href="styles/blackjack.css" />
+  <link rel="stylesheet" href="styles/shared/styles.css" />
+  <link rel="stylesheet" href="styles/games/cards.css" />
+  <link rel="stylesheet" href="styles/games/blackjack.css" />
   <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -19,7 +19,7 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
+    <script src="scripts/shared/layout.js"></script>
 <main class="main-content">
       <div class="game-page-hero">
         <h2>Blackjack</h2>
@@ -115,8 +115,8 @@
     </main>
 </div>
 
-  <script src="scripts/main.js"></script>
-  <script src="scripts/cards.js"></script>
-  <script src="scripts/blackjack.js"></script>
+  <script src="scripts/shared/main.js"></script>
+  <script src="scripts/games/cards.js"></script>
+  <script src="scripts/games/blackjack.js"></script>
 </body>
 </html>

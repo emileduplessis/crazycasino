@@ -19,7 +19,7 @@
   bottom: 4px;
   image-rendering: crisp-edges;
   border-radius: 4px;
-  background-image: url(../assets/cards/graphics/bg.png);
+  background-image: url(../../assets/cards/graphics/bg.png);
   background-position: 50% 50%;
   background-size: 8px 8px;
 }

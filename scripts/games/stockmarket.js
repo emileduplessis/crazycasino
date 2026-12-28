@@ -13,6 +13,23 @@ const MIN_UPDATE_INTERVAL = 50;
 const MAX_UPDATE_INTERVAL = 1000;
 const MAX_STOCK_VALUE = 1500;
 
+// History limits, in in-game seconds: full detail for the last hour,
+// one point in ten up to a day, nothing older.
+const FULL_DETAIL_SECONDS = 3600;
+const MAX_HISTORY_SECONDS = 86400;
+const THINNED_STEP_SECONDS = 10;
+const COMPACT_EVERY_TICKS = 300;
+const SAVE_INTERVAL_MS = 10000;
+
+function compactHistory() {
+  const detailStart = time - FULL_DETAIL_SECONDS;
+  const historyStart = time - MAX_HISTORY_SECONDS;
+
+  stockData = stockData.filter(point =>
+    point.time >= detailStart
+    || (point.time >= historyStart && point.time % THINNED_STEP_SECONDS === 0));
+}
+
 function clampUpdateInterval(interval) {
   const parsed = parseInt(interval, 10);
   if (!Number.isFinite(parsed)) return 200;
@@ -57,7 +74,11 @@ function saveState() {
     buyAmount: document.getElementById('buy-amount')?.value || 1,
     sellAmount: document.getElementById('sell-amount')?.value || 0
   };
-  localStorage.setItem('stockMarketState', JSON.stringify(state));
+  try {
+    localStorage.setItem('stockMarketState', JSON.stringify(state));
+  } catch (error) {
+    console.error('Failed to save stock market state:', error);
+  }
 }
 
 // Load state from localStorage
@@ -77,6 +98,7 @@ function loadState() {
       if (stockData.length > 0) {
         currentValue = sanitizePrice(stockData[stockData.length - 1].value);
         time = Math.max(time, stockData[stockData.length - 1].time + 1);
+        compactHistory();
       }
       
       // Restore input values
@@ -188,8 +210,12 @@ function initializeStockMarket() {
   // Start the graph animation immediately
   startGraphUpdate();
   
-  // Save state periodically
-  setInterval(saveState, 1000); // Save every second
+  // Save now and then, and whenever the page is hidden or closed. Trades save immediately.
+  setInterval(saveState, SAVE_INTERVAL_MS);
+  window.addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveState();
+  });
 }
 
 // Resize canvas to fill container
@@ -358,13 +384,38 @@ function startGraphUpdate() {
     });
 
     time++;
-    
+
+    if (time % COMPACT_EVERY_TICKS === 0) {
+      compactHistory();
+    }
+
     drawGraph();
     animationId = setTimeout(update, updateInterval);
   };
 
   // Call immediately for the first point
   update();
+}
+
+// Lowest and highest price to show, with 5% breathing room
+function getValueRange(points) {
+  if (points.length === 0) return { minValue: 0, maxValue: 100 };
+
+  let dataMin = Infinity;
+  let dataMax = -Infinity;
+  for (const point of points) {
+    if (point.value < dataMin) dataMin = point.value;
+    if (point.value > dataMax) dataMax = point.value;
+  }
+
+  const margin = (dataMax - dataMin || 1) * 0.05;
+  return { minValue: Math.max(0, dataMin - margin), maxValue: dataMax + margin };
+}
+
+function formatAxisTime(seconds) {
+  if (seconds < 60) return Math.floor(seconds) + 's';
+  if (seconds < 3600) return Number((seconds / 60).toFixed(1)) + 'm';
+  return Number((seconds / 3600).toFixed(1)) + 'h';
 }
 
 // Draw the graph
@@ -375,6 +426,8 @@ function drawGraph() {
   const paddingLeft = 72;
   const graphWidth = width - paddingLeft - padding;
   const graphHeight = height - padding * 2;
+  const filteredData = getFilteredData();
+  const range = getValueRange(filteredData);
 
   // Clear canvas
   ctx.fillStyle = '#0d0d0d';
@@ -384,11 +437,11 @@ function drawGraph() {
   drawGridLines(padding, paddingLeft, graphWidth, graphHeight);
 
   // Draw axes
-  drawAxes(padding, paddingLeft, graphWidth, graphHeight);
+  drawAxes(padding, paddingLeft, graphWidth, graphHeight, filteredData, range);
 
   // Draw data line
   if (stockData.length > 0) {
-    drawDataLine(padding, paddingLeft, graphWidth, graphHeight);
+    drawDataLine(padding, paddingLeft, graphWidth, graphHeight, filteredData, range);
   }
 }
 
@@ -417,7 +470,7 @@ function drawGridLines(padding, paddingLeft, graphWidth, graphHeight) {
 }
 
 // Draw axes
-function drawAxes(padding, paddingLeft, graphWidth, graphHeight) {
+function drawAxes(padding, paddingLeft, graphWidth, graphHeight, filteredData, { minValue, maxValue }) {
   ctx.strokeStyle = '#666';
   ctx.lineWidth = 2;
 
@@ -433,23 +486,6 @@ function drawAxes(padding, paddingLeft, graphWidth, graphHeight) {
   ctx.lineTo(paddingLeft + graphWidth, padding + graphHeight);
   ctx.stroke();
 
-  // Calculate dynamic min/max from filtered data (not all data)
-  let minValue = 0;
-  let maxValue = 100;
-  const filteredData = getFilteredData();
-  if (filteredData.length > 0) {
-    const allValues = filteredData.map(d => d.value);
-    const dataMin = Math.min(...allValues);
-    const dataMax = Math.max(...allValues);
-    
-    // Use tight range with small padding (5% on each side)
-    const range = dataMax - dataMin || 1;
-    const padding_val = range * 0.05;
-    
-    minValue = Math.max(0, dataMin - padding_val); // Never go below 0
-    maxValue = dataMax + padding_val;
-  }
-
   // Draw axis labels
   ctx.fillStyle = '#aaa';
   const xTickCount = graphWidth < 300 ? 4 : (graphWidth < 450 ? 6 : 10);
@@ -459,16 +495,12 @@ function drawAxes(padding, paddingLeft, graphWidth, graphHeight) {
   ctx.font = `${xLabelFontSize}px Inter, sans-serif`;
   ctx.textAlign = 'center';
 
-  // X axis labels (time) with units and decimals
+  // X axis labels (time) for the period on screen
+  const startTime = filteredData[0]?.time ?? 0;
+  const endTime = filteredData[filteredData.length - 1]?.time ?? 0;
   for (let i = 0; i <= xTickCount; i++) {
     const x = paddingLeft + (graphWidth / xTickCount) * i;
-    const seconds = Math.max(0, time - 100 + (100 / xTickCount) * i);
-    let label;
-    if (seconds < 60) {
-      label = seconds < 10 ? seconds.toFixed(1) + 's' : Math.floor(seconds) + 's';
-    } else {
-      label = Math.floor(seconds / 60) + 'm';
-    }
+    const label = formatAxisTime(startTime + ((endTime - startTime) / xTickCount) * i);
     ctx.fillText(label, x, padding + graphHeight + xLabelOffset);
   }
 
@@ -504,26 +536,12 @@ function drawAxes(padding, paddingLeft, graphWidth, graphHeight) {
 }
 
 // Draw the data line
-function drawDataLine(padding, paddingLeft, graphWidth, graphHeight) {
-  if (stockData.length < 1) return;
+function drawDataLine(padding, paddingLeft, graphWidth, graphHeight, filteredData, { minValue, maxValue }) {
+  if (filteredData.length < 1) return;
 
-  // Calculate dynamic min/max from filtered data
-  let minValue = 0;
-  let maxValue = 100;
-  const filteredData = getFilteredData();
-  if (filteredData.length > 0) {
-    const allValues = filteredData.map(d => d.value);
-    const dataMin = Math.min(...allValues);
-    const dataMax = Math.max(...allValues);
-    
-    // Use tight range with small padding (5% on each side)
-    const range = dataMax - dataMin || 1;
-    const pad_val = range * 0.05;
-    
-    minValue = Math.max(0, dataMin - pad_val); // Never go below 0
-    maxValue = dataMax + pad_val;
-  }
-
+  // Points are not evenly spaced in time, so place them by time rather than by index
+  const startTime = filteredData[0].time;
+  const timeSpan = Math.max(1, filteredData[filteredData.length - 1].time - startTime);
   const valueRange = maxValue - minValue;
 
   ctx.lineWidth = 3;
@@ -537,8 +555,7 @@ function drawDataLine(padding, paddingLeft, graphWidth, graphHeight) {
   for (let i = 0; i < filteredData.length; i++) {
     const point = filteredData[i];
 
-    // Calculate canvas coordinates - use full width for filtered data
-    const x = paddingLeft + (i / Math.max(1, filteredData.length - 1)) * graphWidth;
+    const x = paddingLeft + ((point.time - startTime) / timeSpan) * graphWidth;
     const y = padding + graphHeight - ((point.value - minValue) / valueRange) * graphHeight;
 
     if (i === 0) {
@@ -563,7 +580,7 @@ function drawDataLine(padding, paddingLeft, graphWidth, graphHeight) {
   // Draw current value indicator
   if (filteredData.length > 0) {
     const lastPoint = filteredData[filteredData.length - 1];
-    const x = paddingLeft + ((filteredData.length - 1) / Math.max(1, filteredData.length - 1)) * graphWidth;
+    const x = paddingLeft + ((lastPoint.time - startTime) / timeSpan) * graphWidth;
     const y = padding + graphHeight - ((lastPoint.value - minValue) / valueRange) * graphHeight;
 
     ctx.fillStyle = lastColor;
@@ -690,6 +707,7 @@ function buyStock() {
   // Update UI
   updatePortfolioDisplay();
   document.getElementById('buy-amount').value = 1.00;
+  saveState();
 }
 
 // Sell all stock function
@@ -719,6 +737,7 @@ function sellAllStock() {
   // Update UI
   updatePortfolioDisplay();
   document.getElementById('sell-group').style.display = 'none';
+  saveState();
 }
 
 // Sell custom amount
@@ -760,6 +779,7 @@ function sellCustomStock() {
   // Update UI
   updatePortfolioDisplay();
   document.getElementById('sell-amount').value = 0.00;
+  saveState();
 }
 
 // Set sell amount by percentage

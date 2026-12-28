@@ -155,21 +155,6 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCreditsDisplay();
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-    const html = document.documentElement;
-    const isMobile = window.innerWidth < 768;
-    const shouldCollapse = isMobile;
-
-    if (shouldCollapse) {
-        html.classList.add("sidebar-collapsed");
-        html.classList.remove("sidebar-expanded");
-    } else {
-        html.classList.add("sidebar-expanded");
-        html.classList.remove("sidebar-collapsed");
-    }
-});
-
-
 function toggleSidebar() {
     const html = document.documentElement;
     const isCollapsed = html.classList.toggle("sidebar-collapsed");

@@ -6,8 +6,8 @@
   <title>Treasure Map - Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/styles.css" />
-  <link rel="stylesheet" href="styles/treasuremap.css" />
+  <link rel="stylesheet" href="styles/shared/styles.css" />
+  <link rel="stylesheet" href="styles/games/treasuremap.css" />
   <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -18,7 +18,7 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
+    <script src="scripts/shared/layout.js"></script>
     <main class="main-content">
       <section id="treasuremap-section" class="treasuremap-section">
         <div class="treasuremap-hero game-page-hero">
@@ -191,7 +191,7 @@
               <p><strong>Game Setup:</strong></p>
               <ul>
                 <li>Set your bet amount (MIN or MAX buttons available)</li>
-                <li>Choose your difficulty: <strong>Easy</strong> (fewer traps), <strong>Medium</strong> (balanced), or <strong>Hard</strong> (more treasures, higher risk)</li>
+                <li>Choose your difficulty: <strong>Easy</strong> (fewer traps), <strong>Medium</strong> (balanced), or <strong>Hard</strong> (more traps, bigger multipliers)</li>
                 <li>Select your map size: <strong>4x4</strong> (16 tiles), <strong>5x5</strong> (25 tiles), or <strong>6x6</strong> (36 tiles)</li>
               </ul>
 
@@ -206,16 +206,16 @@
               <ul>
                 <li>Larger maps take longer to complete but hide more treasures and more traps</li>
                 <li>Your potential win is displayed live: bet amount × current multiplier</li>
-                <li>Cash out anytime to secure your winnings before triggering a trap</li>
-                <li>Higher difficulty means more treasures available for bigger multipliers</li>
+                <li>Reveal at least one tile, then cash out anytime to secure your winnings before triggering a trap</li>
+                <li>Higher difficulty means more traps, so each tile you survive is worth more</li>
               </ul>
             </div>
           </div>
         </section>
       </section>
     </main>
-    <script src="scripts/main.js"></script>
-    <script src="scripts/treasuremap.js"></script>
+    <script src="scripts/shared/main.js"></script>
+    <script src="scripts/games/treasuremap.js"></script>
   </div>
 </body>
 </html>

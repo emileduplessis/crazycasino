@@ -1,7 +1,7 @@
 (function () {
   var html = document.documentElement;
   var isMobile = window.matchMedia('(max-width: 767px)').matches;
-  var shouldCollapse = isMobile;
+  var shouldCollapse = isMobile || localStorage.getItem('sidebarCollapsed') === 'true';
 
   html.classList.toggle('sidebar-collapsed', shouldCollapse);
   html.classList.toggle('sidebar-expanded', !shouldCollapse);

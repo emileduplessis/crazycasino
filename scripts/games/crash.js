@@ -42,9 +42,9 @@ let crashMultiplier = 1.5;
 const HISTORY_LIMIT = 50;
 const COUNTDOWN_SECONDS = 3;
 const GROWTH_RATE = 0.15;
-const INSTANT_CRASH_MODULO = 90;
-const MIN_NON_INSTANT_CRASH = 1.1;
-const CRASH_UPLIFT = 1.12;
+// Average share of bets paid back, whatever multiplier the player cashes out at.
+const HOUSE_RETURN = 0.96;
+const MAX_CRASH = 500;
 
 function resizeCanvas() {
   const container = document.getElementById('gameContainer');
@@ -122,13 +122,10 @@ function hashToCrashMultiplier(hashHex) {
   const value = parseInt(hashHex.slice(0, 13), 16);
   const e = 2 ** 52;
 
-  if (value % INSTANT_CRASH_MODULO === 0) {
-    return 1.0;
-  }
-
-  const baseMultiplier = Math.floor(((100 * e - value) / (e - value))) / 100;
-  const adjustedMultiplier = 1 + (baseMultiplier - 1) * CRASH_UPLIFT;
-  return Math.max(MIN_NON_INSTANT_CRASH, Math.min(adjustedMultiplier, 500));
+  // The chance of reaching a multiplier M is HOUSE_RETURN / M.
+  // Results below 1 are rounds that crash instantly.
+  const multiplier = Math.floor((100 * HOUSE_RETURN * e) / (e - value)) / 100;
+  return Math.max(1, Math.min(multiplier, MAX_CRASH));
 }
 
 async function createRoundData() {
@@ -302,11 +299,11 @@ function settleRound(crashedAt) {
   }
 }
 
-function tryCashout(isAutomatic = false) {
+function tryCashout(isAutomatic = false, multiplier = currentMultiplier) {
   if (gameState !== 'running' || profitsTaken) return;
 
   profitsTaken = true;
-  cashoutMultiplier = currentMultiplier;
+  cashoutMultiplier = multiplier;
   payoutAmount = betAmount * cashoutMultiplier;
   updateCredits(payoutAmount);
 
@@ -331,8 +328,10 @@ function gameTick(timestamp) {
 
   currentMultiplier = getMultiplierByTime(elapsedSeconds);
 
-  if (autoCashoutToggle.checked && !profitsTaken && currentMultiplier >= getAutoCashoutTarget()) {
-    tryCashout(true);
+  // Pay the exact target, and only if the round really got that far
+  const autoTarget = getAutoCashoutTarget();
+  if (autoCashoutToggle.checked && !profitsTaken && currentMultiplier >= autoTarget && autoTarget <= crashMultiplier) {
+    tryCashout(true, autoTarget);
   }
 
   if (currentMultiplier >= crashMultiplier) {

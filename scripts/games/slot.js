@@ -7,6 +7,9 @@ const symbolWeights = {
     '💎': 17,
     '7️⃣': 8
 };
+// Payout of a 3-symbol line, as a multiple of the bet.
+// Check the overall return with "node tools/check-odds.js" after changing these.
+const symbolBaseMultiplier = { '🍒': 0.6, '🍉': 0.6, '🔔': 1.3, '💎': 1.3, '7️⃣': 5.5 };
 const totalSymbolWeight = symbols.reduce((sum, sym) => sum + (symbolWeights[sym] || 0), 0);
 const ROWS = 3;
 const COLS = 5;
@@ -106,7 +109,6 @@ function renderHybridGrid(finalGrid, stoppedColumns = new Set()) {
 function updateSymbolValues() {
     const betInput = parseFloat(document.getElementById('bet').value);
     const betAmount = Number.isFinite(betInput) ? betInput : 0;
-    const symbolBaseMultiplier = { '🍒': 1, '🍉': 1, '🔔': 2, '💎': 2, '7️⃣': 7 };
     const symbols_list = ['🍒', '🍉', '🔔', '💎', '7️⃣'];
     
     const spans = document.querySelectorAll('#symbolValues .symbol-credit');
@@ -212,7 +214,6 @@ function renderSpinningReels(durationSeconds = 0.9) {
 
 function calculateWinningLines(gridData) {
     const lineResults = [];
-    const symbolBaseMultiplier = { '🍒': 1, '🍉': 1, '🔔': 2, '💎': 2, '7️⃣': 7 };
 
     function getPatternMultiplier(length) {
         if (length === 3) return 1;
