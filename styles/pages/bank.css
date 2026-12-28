@@ -1,84 +1,45 @@
-#loan-section {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  padding: 20px;
-  border-radius: 24px;
-  background: var(--site-shared-panel-solid-dark);
-  border: 1px solid rgba(51, 65, 85, 0.7);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+/* The two things you can do here */
+.bank-desk,
+.bank-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 8px;
 }
 
-#loan-section .bank,
-#loan-section .loan {
-  flex: 1;
-  min-width: 280px;
-  background-color: rgba(15, 23, 42, 0.98);
-  border-radius: 12px;
-  padding: 20px;
+.bank-desk .panel {
+    display: flex;
+    flex-direction: column;
 }
 
-#loan-info-section {
-  margin-top: 18px;
-  padding: 20px;
-  border-radius: 24px;
-  background: var(--site-shared-panel-solid-dark);
-  border: 1px solid rgba(51, 65, 85, 0.7);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+.bank-desk .btn { margin-top: auto; }
+.bank-desk .note { margin-bottom: 14px; }
+.bank-desk .field { margin-bottom: 6px; }
+.bank-desk .field input { height: 42px; font-size: 15px; }
+
+.loan-size {
+    font: 600 32px/1.3 var(--mono);
+    letter-spacing: -0.04em;
 }
 
-#loan-info-section > div {
-  background: rgba(15, 23, 42, 0.98);
-  border: 1px solid rgba(71, 85, 105, 0.4);
-  border-radius: 18px;
-  padding: 18px;
+.bank-notes { color: var(--muted); font-size: 13px; }
+.bank-notes strong { color: var(--text); font-weight: 500; }
+.formula { color: var(--text); font: 600 15px var(--mono); }
+.formula sup { font-size: 0.7em; }
+
+.bank-notes table {
+    width: 100%;
+    margin: 8px 0;
+    border-collapse: collapse;
 }
 
-#loan-section h2,
-#loan-section h3 {
-  font-size: 1.5rem;
-  margin-bottom: 8px;
-  margin-top: 5px;
+.bank-notes th,
+.bank-notes td {
+    padding: 5px 0;
+    border-bottom: 1px solid var(--line-soft);
+    text-align: left;
 }
 
-#loan-section div {
-  font-size: 1rem;
-  margin-bottom: 12px;
-}
-
-#loan-section button {
-  margin: 6px 4px 6px 0;
-  padding: 6px 12px;
-  font-size: 1rem;
-  cursor: pointer;
-  border: none;
-  border-radius: 6px;
-  background-color: #3a76d2;
-  color: white;
-  transition: background-color 0.2s;
-}
-
-#loan-section button:hover {
-  background-color: #2e5dad;
-}
-
-#loan-section input[type="number"] {
-  padding: 6px;
-  font-size: 1rem;
-  width: 100px;
-  margin-top: 6px;
-  border-radius: 4px;
-  border: 1px solid #ccc;
-}
-
-@media (max-width:500px){
-  html.sidebar-expanded #loan-section {
-    display: none;
-  }
-}
-
-@media (max-width:360px){
-  html.sidebar-collapsed #loan-section{
-    display: none;
-  }
-}
+.bank-notes th { font-weight: 400; }
+.bank-notes td { color: var(--text); font: 500 13px var(--mono); }
+.bank-notes td:last-child,
+.bank-notes th:last-child { text-align: right; }

@@ -39,6 +39,9 @@ let roundCounter = 0;
 let currentRound = null;
 let crashMultiplier = 1.5;
 
+const rocketImage = iconImage('rocket');
+const burstImage = iconImage('burst');
+
 const HISTORY_LIMIT = 50;
 const COUNTDOWN_SECONDS = 3;
 const GROWTH_RATE = 0.15;
@@ -92,8 +95,7 @@ function setRoundState(text, tone = 'idle') {
 
 function setMultiplierDisplay(multiplier, crashed = false) {
   multiplierEl.innerText = `${multiplier.toFixed(2)}x`;
-  multiplierEl.style.color = crashed ? '#f87171' : '#00ffc3';
-  multiplierEl.style.textShadow = crashed ? '0 0 10px #f87171' : '0 0 10px #00ffc3';
+  multiplierEl.style.color = crashed ? '#ff5c7a' : '#00d18f';
 }
 
 function resetFairnessReveal() {
@@ -201,7 +203,7 @@ function toScreen(point, transform) {
 
 function drawGrid() {
   const lines = 10;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.strokeStyle = '#18181b';
   ctx.lineWidth = 1;
 
   for (let index = 0; index <= lines; index += 1) {
@@ -235,7 +237,7 @@ function drawCurve() {
     const prev = toScreen(curvePoints[index - 1], transform);
     const curr = toScreen(curvePoints[index], transform);
 
-    ctx.strokeStyle = curr.y <= prev.y ? '#22c55e' : '#ef4444';
+    ctx.strokeStyle = curr.y <= prev.y ? '#00d18f' : '#ff5c7a';
     ctx.beginPath();
     ctx.moveTo(prev.x, prev.y);
     ctx.lineTo(curr.x, curr.y);
@@ -245,17 +247,16 @@ function drawCurve() {
   const lastPoint = toScreen(curvePoints[curvePoints.length - 1], transform);
   const prevPoint = toScreen(curvePoints[curvePoints.length - 2], transform);
 
-  ctx.fillStyle = '#22c55e';
+  ctx.fillStyle = '#00d18f';
   ctx.beginPath();
-  ctx.arc(lastPoint.x, lastPoint.y, 6, 0, Math.PI * 2);
+  ctx.arc(lastPoint.x, lastPoint.y, 5, 0, Math.PI * 2);
   ctx.fill();
 
   const angle = Math.atan2(lastPoint.y - prevPoint.y, lastPoint.x - prevPoint.x);
   ctx.save();
   ctx.translate(lastPoint.x, lastPoint.y);
-  ctx.rotate(angle + Math.PI / 4);
-  ctx.font = '28px Arial';
-  ctx.fillText(gameState === 'crashed' ? '💥' : '🚀', 0, -8);
+  ctx.rotate(angle + Math.PI / 2);
+  ctx.drawImage(gameState === 'crashed' ? burstImage : rocketImage, -18, -18, 36, 36);
   ctx.restore();
 
   rocketPosition = lastPoint;

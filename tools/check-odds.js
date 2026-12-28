@@ -19,7 +19,7 @@ function loadGame(file, names) {
     apply: () => element,
   });
   const page = { getElementById: () => element, querySelectorAll: () => [], addEventListener() {} };
-  return new Function('document', 'window', `${source}\nreturn { ${names.join(', ')} };`)(page, { addEventListener() {} });
+  return new Function('document', 'window', 'iconImage', `${source}\nreturn { ${names.join(', ')} };`)(page, { addEventListener() {} }, () => element);
 }
 
 let failed = false;

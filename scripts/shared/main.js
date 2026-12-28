@@ -18,7 +18,7 @@ function ensurePopupUI() {
         #cc-popup-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.55);
+            background: rgba(0, 0, 0, 0.75);
             display: none;
             align-items: center;
             justify-content: center;
@@ -26,36 +26,33 @@ function ensurePopupUI() {
             padding: 16px;
         }
         #cc-popup-box {
-            width: min(520px, 100%);
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid #334155;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-            color: #e2e8f0;
+            box-sizing: border-box;
+            width: min(380px, 100%);
             padding: 18px;
+            border: 1px solid #222226;
+            background: #0d0d0f;
+            color: #f4f4f6;
         }
         #cc-popup-message {
-            margin: 0 0 14px 0;
+            margin: 0 0 14px;
             line-height: 1.5;
-            color: #cbd5e1;
+            font-size: 14px;
             word-break: break-word;
         }
         #cc-popup-actions {
             display: flex;
             justify-content: flex-end;
-            gap: 8px;
         }
         #cc-popup-close {
-            border: none;
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-weight: 600;
-            background: #10b981;
-            color: #fff;
+            border: 0;
+            padding: 9px 18px;
+            font: 600 14px 'Inter', sans-serif;
+            background: #fff;
+            color: #0a0a0a;
             cursor: pointer;
         }
         #cc-popup-close:hover {
-            background: #34d399;
+            background: #d9d9de;
         }
     `;
     document.head.appendChild(style);
@@ -170,8 +167,3 @@ function toggleSidebar() {
     // Notify canvas-based games to resize after the sidebar CSS transition (0.3s) finishes
     setTimeout(() => window.dispatchEvent(new Event('resize')), 320);
 }
-
-
-
-
-

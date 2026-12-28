@@ -1,15 +1,15 @@
-const symbols = ["🍒", "🔔", "🍉", "💎", "7️⃣"];
+const symbols = ["cherry", "bell", "melon", "diamond", "seven"];
 // Lower payout symbols are more common; higher payout symbols are rarer.
 const symbolWeights = {
-    '🍒': 29,
-    '🍉': 29,
-    '🔔': 17,
-    '💎': 17,
-    '7️⃣': 8
+    'cherry': 29,
+    'melon': 29,
+    'bell': 17,
+    'diamond': 17,
+    'seven': 8
 };
 // Payout of a 3-symbol line, as a multiple of the bet.
 // Check the overall return with "node tools/check-odds.js" after changing these.
-const symbolBaseMultiplier = { '🍒': 0.6, '🍉': 0.6, '🔔': 1.3, '💎': 1.3, '7️⃣': 5.5 };
+const symbolBaseMultiplier = { 'cherry': 0.6, 'melon': 0.6, 'bell': 1.3, 'diamond': 1.3, 'seven': 5.5 };
 const totalSymbolWeight = symbols.reduce((sum, sym) => sum + (symbolWeights[sym] || 0), 0);
 const ROWS = 3;
 const COLS = 5;
@@ -37,79 +37,104 @@ function getWeightedRandomSymbol() {
     return symbols[symbols.length - 1];
 }
 
-function createSeamlessSpinStrip(durationSeconds) {
-    const strip = document.createElement('div');
-    strip.className = 'reel-strip spin';
-    strip.style.animationDuration = `${durationSeconds}s`;
+// ---------- Reels ----------
+// Each reel is a strip one cell taller than the window. When it has moved down
+// by a cell, the bottom cell goes back on top with the next symbol. Symbols only
+// ever change up there, out of sight.
+const SPIN_SPEED = 24;    // cells per second
+const SPIN_UP = 120;      // how fast the reels get there
+let reels = [];
+let lastFrame = 0;
+let shownGrid = null;     // the symbols of a grid that is standing still
 
-    // Duplicate the same symbol block so end of animation matches the start perfectly.
-    const baseCount = 10;
-    const baseSymbols = [];
-    for (let i = 0; i < baseCount; i++) {
-        baseSymbols.push(getWeightedRandomSymbol());
-    }
-    const fullSymbols = baseSymbols.concat(baseSymbols);
-    strip.style.setProperty('--spin-distance', `${baseCount * 70}px`);
-
-    fullSymbols.forEach((sym) => {
-        const cell = document.createElement('div');
-        cell.className = 'slot-cell';
-        cell.textContent = sym;
-        strip.appendChild(cell);
-    });
-
-    return strip;
+function createCell(symbol) {
+    const cell = document.createElement('div');
+    cell.className = 'slot-cell';
+    cell.innerHTML = iconSVG(symbol);
+    return cell;
 }
 
-function initGrid() {
-    const grid = document.getElementById('slotGrid');
-    grid.innerHTML = '';
-    for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-            const cell = document.createElement('div');
-            cell.className = 'slot-cell';
-            cell.textContent = getWeightedRandomSymbol();
-            grid.appendChild(cell);
-        }
-    }
-}
-
-function renderHybridGrid(finalGrid, stoppedColumns = new Set()) {
+function buildReels() {
     const grid = document.getElementById('slotGrid');
     grid.innerHTML = '';
 
-    for (let c = 0; c < COLS; c++) {
+    reels = Array.from({ length: COLS }, (_, c) => {
         const column = document.createElement('div');
         column.className = 'reel-column';
+        const strip = document.createElement('div');
+        strip.className = 'reel-strip';
 
-        if (stoppedColumns.has(c)) {
-            // Render stopped column as static grid
-            const page = document.createElement('div');
-            page.className = 'reel-strip';
-
-            for (let r = 0; r < ROWS; r++) {
-                const cell = document.createElement('div');
-                cell.className = 'slot-cell';
-                cell.textContent = finalGrid[r][c];
-                page.appendChild(cell);
-            }
-
-            column.appendChild(page);
-        } else {
-            // Render spinning column
-            const strip = createSeamlessSpinStrip(0.22);
-
-            column.appendChild(strip);
+        strip.append(createCell(getWeightedRandomSymbol()));
+        for (let r = 0; r < ROWS; r++) {
+            strip.append(createCell(shownGrid[r][c]));
         }
 
-        grid.appendChild(column);
+        column.append(strip);
+        grid.append(column);
+        return { strip, offset: 0, speed: 1, next: [], stop: null };
+    });
+}
+
+function moveReel(reel, distance) {
+    reel.offset += distance;
+    while (reel.offset >= 1) {
+        reel.offset -= 1;
+        const cell = reel.strip.lastElementChild;
+        cell.innerHTML = iconSVG(reel.next.shift() || getWeightedRandomSymbol());
+        reel.strip.prepend(cell);
     }
+    reel.strip.style.transform = `translateY(calc(${reel.offset - 1} * var(--cell)))`;
+}
+
+function runReels(now) {
+    if (reels.length === 0) return;
+    const seconds = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+
+    for (const reel of reels) {
+        if (reel.stop) {
+            // Slow down evenly and end exactly on the result
+            const { distance, duration } = reel.stop;
+            reel.stop.time = Math.min(duration, reel.stop.time + seconds);
+            const left = 1 - reel.stop.time / duration;
+            const travelled = distance * (1 - left * left);
+            const ended = left === 0;
+            moveReel(reel, ended ? distance - reel.stop.travelled + 1e-9 : travelled - reel.stop.travelled);
+            reel.stop.travelled = travelled;
+            if (ended) {
+                const { done } = reel.stop;
+                reel.stop = null;
+                reel.speed = 0;
+                reel.offset = 0;
+                moveReel(reel, 0);
+                done();
+            }
+        } else if (reel.speed) {
+            reel.speed = Math.min(SPIN_SPEED, reel.speed + SPIN_UP * seconds);
+            moveReel(reel, reel.speed * seconds);
+        }
+    }
+
+    requestAnimationFrame(runReels);
+}
+
+function startReels() {
+    buildReels();
+    lastFrame = performance.now();
+    requestAnimationFrame(runReels);
+}
+
+function stopReel(reel, column, done) {
+    // The result comes in from the top, bottom row first, then one spare cell
+    reel.next = [column[2], column[1], column[0]];
+    const distance = ROWS + 1 - reel.offset;
+    reel.stop = { distance, duration: (2 * distance) / reel.speed, time: 0, travelled: 0, done };
 }
 
 function updateSymbolValues() {
     const betInput = parseFloat(document.getElementById('bet').value);
     const betAmount = Number.isFinite(betInput) ? betInput : 0;
-    const symbols_list = ['🍒', '🍉', '🔔', '💎', '7️⃣'];
+    const symbols_list = ['cherry', 'melon', 'bell', 'diamond', 'seven'];
     
     const spans = document.querySelectorAll('#symbolValues .symbol-credit');
     spans.forEach((span, idx) => {
@@ -120,7 +145,7 @@ function updateSymbolValues() {
 }
 
 function updateSpawnChances() {
-    const symbolsList = ['🍒', '🍉', '🔔', '💎', '7️⃣'];
+    const symbolsList = ['cherry', 'melon', 'bell', 'diamond', 'seven'];
     const spans = document.querySelectorAll('#chanceValues .symbol-chance');
 
     spans.forEach((span, idx) => {
@@ -130,87 +155,66 @@ function updateSpawnChances() {
     });
 }
 
-function renderGrid(gridData, highlightedLines = [], flashCells = [], flashLevel = 1) {
+function renderGrid(gridData) {
     const grid = document.getElementById('slotGrid');
     grid.innerHTML = '';
+    reels = [];
+    shownGrid = gridData;
 
-    const levelMap = new Map();
-    highlightedLines.forEach((line, idx) => {
-        const level = Math.min(idx + 1, MAX_STACK_PATTERNS);
-        line.cells.forEach((p) => {
-            const key = `${p.row}_${p.col}`;
-            const prev = levelMap.get(key) || 0;
-            levelMap.set(key, Math.max(prev, level));
-        });
+    for (let c = 0; c < COLS; c++) {
+        const column = document.createElement('div');
+        column.className = 'reel-column still';
+        for (let r = 0; r < ROWS; r++) column.appendChild(createCell(gridData[r][c]));
+        grid.appendChild(column);
+    }
+}
+
+// ---------- Win animation ----------
+// The winning tiles glow and jump. Each pattern in the same spin glows stronger
+// and in a new color; slot.css has the look of every level.
+const prefersCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const GLOW_LEVELS = [
+    { from: 1, name: '', color: '#38bdf8' },
+    { from: 2, name: 'level2', color: '#38bdf8' },
+    { from: 3, name: 'level3', color: '#3b82f6' },
+    { from: 4, name: 'level4', color: '#a78bfa' },
+    { from: 5, name: 'level5plus', color: '#f472b6' },
+    { from: 9, name: 'level9plus', color: '#facc15' },
+    { from: 14, name: 'level14plus', color: '#fb923c' },
+    { from: 19, name: 'level19plus', color: '#f43f5e' },
+    { from: 20, name: 'level20plus', color: '#ffffff' }
+];
+
+const glowAt = (level) => GLOW_LEVELS.findLast((glow) => level >= glow.from);
+
+function showPattern(line, index) {
+    const grid = document.getElementById('slotGrid');
+    const level = Math.min(index + 1, MAX_STACK_PATTERNS);
+    const glow = glowAt(level);
+
+    line.cells.forEach((p) => {
+        const cell = grid.children[p.col].children[p.row];
+        cell.className = `slot-cell win ${glow.name}`;
+        cell.style.setProperty('--win-level', level);
+        cell.style.setProperty('--flash-power', Math.min(4.8, 1.11 ** (level - 1)));
+        void cell.offsetWidth;   // start the jump again on tiles that already won
+        cell.classList.add('flash', `flash-level${glow.from}`);
     });
-    const flashMap = new Set(flashCells.map(p => `${p.row}_${p.col}`));
-
-    for (let c = 0; c < COLS; c++) {
-        const column = document.createElement('div');
-        column.className = 'reel-column';
-
-        const page = document.createElement('div');
-        page.className = 'reel-strip';
-
-        for (let r = 0; r < ROWS; r++) {
-            const cell = document.createElement('div');
-            cell.className = 'slot-cell';
-            const key = `${r}_${c}`;
-            const level = levelMap.get(key) || 0;
-            
-            if (level > 0) {
-                cell.classList.add('win');
-                if (level >= 2) cell.classList.add('level2');
-                if (level >= 3) cell.classList.add('level3');
-                if (level >= 4) cell.classList.add('level4');
-                if (level >= 5) cell.classList.add('level5plus');
-                if (level >= 9) cell.classList.add('level9plus');
-                if (level >= 14) cell.classList.add('level14plus');
-                if (level >= 19) cell.classList.add('level19plus');
-                if (level >= MAX_STACK_PATTERNS) cell.classList.add('level20plus');
-                cell.style.setProperty('--win-level', String(level));
-            }
-            if (flashMap.has(key)) {
-                cell.classList.add('flash');
-                const effectiveFlashLevel = Math.min(Math.max(flashLevel, 1), MAX_STACK_PATTERNS);
-                const flashPower = Math.min(4.8, Math.pow(1.11, Math.max(0, effectiveFlashLevel - 1)));
-                let flashTier = 1;
-                if (effectiveFlashLevel >= 19) flashTier = 19;
-                if (effectiveFlashLevel >= MAX_STACK_PATTERNS) flashTier = 20;
-                else if (effectiveFlashLevel >= 14) flashTier = 14;
-                else if (effectiveFlashLevel >= 9) flashTier = 9;
-                else if (effectiveFlashLevel >= 5) flashTier = 5;
-                else if (effectiveFlashLevel >= 4) flashTier = 4;
-
-                cell.classList.add(`flash-level${flashTier}`);
-                cell.style.setProperty('--flash-power', flashPower.toFixed(3));
-            }
-            
-            cell.textContent = gridData[r][c];
-            page.appendChild(cell);
-        }
-
-        column.appendChild(page);
-        grid.appendChild(column);
-    }
 }
 
-
-function renderSpinningReels(durationSeconds = 0.9) {
-    const grid = document.getElementById('slotGrid');
-    grid.innerHTML = '';
-
-    for (let c = 0; c < COLS; c++) {
-        const column = document.createElement('div');
-        column.className = 'reel-column';
-
-        const strip = createSeamlessSpinStrip(durationSeconds);
-
-        column.appendChild(strip);
-        grid.appendChild(column);
-    }
+// The total jumps with each pattern too
+function bumpTotal(level) {
+    if (prefersCalm()) return;
+    const power = (Math.min(level, MAX_STACK_PATTERNS) - 1) / (MAX_STACK_PATTERNS - 1);
+    const { color } = glowAt(level);
+    ['win', 'win-credits'].forEach((id) => {
+        document.getElementById(id).animate([
+            { transform: `scale(${1.12 + power * 0.4})`, color },
+            { transform: 'none' }
+        ], { duration: 380 + power * 300, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
+    });
 }
-
 
 function calculateWinningLines(gridData) {
     const lineResults = [];
@@ -394,139 +398,67 @@ function calculateWinningLines(gridData) {
 }
 
 function playWinningLinesSequentially(lines, gridData, betAmount) {
-    let currentBaseMultiplier = 0;
-    let totalBaseCreditsGained = 0;
-    const appliedLines = [];
-    const baseFlashDurationMs = 420;
-    const flashDecayRate = 0.9;
-    const minFlashDurationMs = 90;
-    const baseBetweenPatternDelayMs = 260;
-    const betweenPatternDecayRate = 0.82;
-    const minBetweenPatternDelayMs = 25;
-    const counterAnimDurationMs = 520;
+    const winEl = document.getElementById('win');
+    const credEl = document.getElementById('win-credits');
+    const rows = document.getElementById('win-breakdown-rows');
+    let shownMultiplier = 0;
+    let totalMultiplier = 0;
+    let countId = 0;
 
-    function applyPatternLevelFx(index) {
-        const level = Math.min(index + 1, 4);
-        const winEl = document.getElementById('win');
-        const credEl = document.getElementById('win-credits');
-        const levelClasses = ['pattern-level1', 'pattern-level2', 'pattern-level3', 'pattern-level4'];
-
-        winEl.classList.remove('multiplier-pulse', ...levelClasses);
-        credEl.classList.remove('credit-pop', ...levelClasses);
-
-        void winEl.offsetWidth;
-        winEl.classList.add('multiplier-pulse', `pattern-level${level}`);
-
-        void credEl.offsetWidth;
-        credEl.classList.add('credit-pop', `pattern-level${level}`);
+    function showTotal(multiplier) {
+        shownMultiplier = multiplier;
+        winEl.textContent = `Total Multiplier: x${multiplier.toFixed(2)}`;
+        credEl.textContent = `+${(multiplier * betAmount).toFixed(2)} credits`;
     }
 
-    function animateMultiplier(fromValue, toValue, duration = 400) {
-        const startTime = performance.now();
-        const winEl = document.getElementById('win');
-        
-        function update(currentTime) {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            const currentVal = fromValue + (toValue - fromValue) * progress;
-            winEl.textContent = `Total Multiplier: x${currentVal.toFixed(2)}`;
-            
-            if (progress < 1) {
-                requestAnimationFrame(update);
-            }
-        }
-        
-        requestAnimationFrame(update);
+    // Count up from what is on screen; a new pattern takes over from the last one
+    function countTo(target, duration) {
+        const id = ++countId;
+        const from = shownMultiplier;
+        const start = performance.now();
+        requestAnimationFrame(function step(now) {
+            if (id !== countId) return;
+            const progress = Math.min(Math.max(now - start, 0) / duration, 1);
+            showTotal(from + (target - from) * progress);
+            if (progress < 1) requestAnimationFrame(step);
+        });
     }
 
-    function animateCredits(fromValue, toValue, duration = 400) {
-        const startTime = performance.now();
-        const credEl = document.getElementById('win-credits');
-
-        function update(currentTime) {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            const currentVal = fromValue + (toValue - fromValue) * progress;
-            credEl.textContent = `+${currentVal.toFixed(2)} credits`;
-            if (progress < 1) requestAnimationFrame(update);
-        }
-
-        requestAnimationFrame(update);
+    function addBreakdownRow(line, winnings) {
+        const row = document.createElement('div');
+        row.className = 'win-breakdown-row';
+        const typeLabel = line.lineType.replace(/-/g, ' ');
+        const formula = `${line.length} cells × ${line.baseValue} sym × ${line.patternMult} line`;
+        row.innerHTML = `<span class="bd-symbol">${iconSVG(line.symbol)}</span><span class="bd-type">${typeLabel}</span><span class="bd-formula">${formula}</span><span class="bd-eq">= x${line.multiplier.toFixed(2)}</span><span class="bd-credits">+${winnings.toFixed(2)}</span>`;
+        rows.appendChild(row);
     }
 
     function applyLine(index) {
-        const credEl = document.getElementById('win-credits');
-        const flashDurationMs = Math.max(
-            minFlashDurationMs,
-            Math.round(baseFlashDurationMs * (flashDecayRate ** index))
-        );
-        const betweenPatternDelayMs = Math.max(
-            minBetweenPatternDelayMs,
-            Math.round(baseBetweenPatternDelayMs * (betweenPatternDecayRate ** index))
-        );
-
         if (index >= lines.length) {
-            const finalMultiplier = currentBaseMultiplier;
-            const finalCredits = totalBaseCreditsGained;
-
-            document.getElementById('win').textContent = `Total Multiplier: x${finalMultiplier.toFixed(2)}`;
-            if (finalCredits === 0) {
-                credEl.textContent = '0 credits';
-                credEl.className = 'zero';
-            } else {
-                credEl.textContent = `+${finalCredits.toFixed(2)} credits`;
-                credEl.className = '';
-            }
+            countId++;
+            showTotal(totalMultiplier);
             isSpinning = false;
             return;
         }
 
         const line = lines[index];
-        const prevMultiplier = currentBaseMultiplier;
-        const prevCredits = totalBaseCreditsGained;
-        currentBaseMultiplier += line.multiplier;
-        const lineWinnings = betAmount * line.multiplier;
-        totalBaseCreditsGained += lineWinnings;
-        appliedLines.push(line);
+        const winnings = betAmount * line.multiplier;
+        const showTime = Math.max(110, Math.round(480 * (0.9 ** index)));
+        const pause = Math.max(25, Math.round(280 * (0.82 ** index)));
 
-        const flashPositions = line.cells.map(v => ({ row: v.row, col: v.col }));
-        renderGrid(gridData, appliedLines, flashPositions, index + 1);
+        totalMultiplier += line.multiplier;
+        updateCredits(winnings);
+        showPattern(line, index);
+        countTo(totalMultiplier, showTime);
+        bumpTotal(index + 1);
+        addBreakdownRow(line, winnings);
 
-        updateCredits(lineWinnings);
-        document.getElementById('win').textContent = `Processing pattern ${index + 1}...`;
-
-        setTimeout(() => {
-            applyPatternLevelFx(index);
-
-            // Animate both counters simultaneously
-            animateMultiplier(prevMultiplier, currentBaseMultiplier, counterAnimDurationMs);
-            animateCredits(prevCredits, totalBaseCreditsGained, counterAnimDurationMs);
-
-            // Add breakdown row
-            const bdRows = document.getElementById('win-breakdown-rows');
-            const row = document.createElement('div');
-            row.className = 'win-breakdown-row';
-            const typeLabel = line.lineType.replace(/-/g, ' ');
-            const formulaParts = `<span class="bd-formula">`
-                + `<span class="bd-f-cells">${line.length} cells</span>`
-                + ` <span class="bd-f-op">×</span> <span class="bd-f-sym">${line.baseValue} sym</span>`
-                + ` <span class="bd-f-op">×</span> <span class="bd-f-line">×${line.patternMult} line</span>`
-                + `</span>`;
-            row.innerHTML = `<span class="bd-symbol">${line.symbol}</span><span class="bd-type">${typeLabel}</span>${formulaParts}<span class="bd-eq">= x${line.multiplier.toFixed(2)}</span><span class="bd-credits">+${lineWinnings.toFixed(2)}</span>`;
-            bdRows.appendChild(row);
-
-            renderGrid(gridData, appliedLines);
-            
-            setTimeout(() => applyLine(index + 1), betweenPatternDelayMs);
-        }, flashDurationMs);
+        setTimeout(() => applyLine(index + 1), showTime + pause);
     }
 
-    // Show 0 immediately before any patterns
-    const credEl = document.getElementById('win-credits');
-    credEl.textContent = '0 credits';
-    credEl.className = 'zero';
-    document.getElementById('win-breakdown-rows').innerHTML = '<p class="bd-empty">Calculating patterns...</p>';
-
+    credEl.className = '';
+    rows.innerHTML = '';
+    renderGrid(gridData);
     applyLine(0);
 }
 
@@ -544,36 +476,37 @@ function runSpinWithGrid(betAmount, finalGrid, spinningText = 'Spinning...') {
     document.getElementById('win-credits').textContent = '';
     document.getElementById('win-breakdown-rows').innerHTML = '<p class="bd-empty">Waiting for result...</p>';
 
-    renderSpinningReels(0.22);
+    startReels();
 
-    const baseDelay = 900;
-    const perColDelay = 450;
-    const stoppedColumns = new Set();
+    const firstStopDelay = 450;
+    const perColDelay = 220;
 
-    for (let c = 0; c < COLS; c++) {
+    reels.forEach((reel, c) => {
         setTimeout(() => {
-            stoppedColumns.add(c);
-            renderHybridGrid(finalGrid, stoppedColumns);
+            stopReel(reel, finalGrid.map((row) => row[c]), () => {
+                if (c === COLS - 1) showResult(betAmount, finalGrid);
+            });
+        }, firstStopDelay + c * perColDelay);
+    });
+}
 
-            if (c === COLS - 1) {
-                // All columns have stopped, calculate winnings
-                setTimeout(() => {
-                    const result = calculateWinningLines(finalGrid);
-                    if (result.lines.length === 0) {
-                        document.getElementById('win').textContent = 'No win, try again!';
-                        const credEl = document.getElementById('win-credits');
-                        credEl.textContent = '0 credits';
-                        credEl.className = 'zero';
-                        document.getElementById('win-breakdown-rows').innerHTML = '<p class="bd-empty">No winning patterns this round.</p>';
-                        isSpinning = false;
-                    } else {
-                        document.getElementById('win').textContent = `Found ${result.lines.length} winning line(s)`;
-                        playWinningLinesSequentially(result.lines, finalGrid, betAmount);
-                    }
-                }, 250);
-            }
-        }, baseDelay + c * perColDelay);
-    }
+function showResult(betAmount, finalGrid) {
+    renderGrid(finalGrid);
+
+    setTimeout(() => {
+        const result = calculateWinningLines(finalGrid);
+        if (result.lines.length === 0) {
+            document.getElementById('win').textContent = 'No win, try again!';
+            const credEl = document.getElementById('win-credits');
+            credEl.textContent = '0 credits';
+            credEl.className = 'zero';
+            document.getElementById('win-breakdown-rows').innerHTML = '<p class="bd-empty">No winning patterns this round.</p>';
+            isSpinning = false;
+        } else {
+            document.getElementById('win').textContent = `Found ${result.lines.length} winning line(s)`;
+            playWinningLinesSequentially(result.lines, finalGrid, betAmount);
+        }
+    }, 250);
 }
 
 function getValidatedBetAmount() {
@@ -589,9 +522,9 @@ function getValidatedBetAmount() {
 function createPatternTestGrid(patternType) {
     const forcedSymbol = getWeightedRandomSymbol();
     const baseGrid = [
-        ['🍒', '🍉', '🔔', '💎', '7️⃣'],
-        ['🍉', '🔔', '💎', '7️⃣', '🍒'],
-        ['🔔', '💎', '7️⃣', '🍒', '🍉']
+        ['cherry', 'melon', 'bell', 'diamond', 'seven'],
+        ['melon', 'bell', 'diamond', 'seven', 'cherry'],
+        ['bell', 'diamond', 'seven', 'cherry', 'melon']
     ];
     const grid = baseGrid.map((row) => row.slice());
 
@@ -653,24 +586,26 @@ function startPatternTest(patternType) {
     runSpinWithGrid(betAmount, finalGrid, `Testing ${patternType}...`);
 }
 
+function randomGrid() {
+    return Array.from(
+        { length: ROWS },
+        () => Array.from({ length: COLS }, () => getWeightedRandomSymbol())
+    );
+}
+
 function startSpin() {
     if (isSpinning) return;
 
     const betAmount = getValidatedBetAmount();
     if (betAmount === null) return;
 
-    const finalGrid = Array.from(
-        { length: ROWS },
-        () => Array.from({ length: COLS }, () => getWeightedRandomSymbol())
-    );
-
-    runSpinWithGrid(betAmount, finalGrid, 'Spinning...');
+    runSpinWithGrid(betAmount, randomGrid(), 'Spinning...');
 }
 
 
 // Initialize board on page load
 window.addEventListener('DOMContentLoaded', () => {
-    renderSpinningReels(1.2);
+    renderGrid(randomGrid());
     updateSymbolValues();
     updateSpawnChances();
     setPatternTestButtonsVisible(false);

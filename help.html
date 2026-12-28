@@ -6,7 +6,7 @@
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared/styles.css" />
   <link rel="stylesheet" href="styles/pages/help.css" />
   <script>
@@ -19,30 +19,27 @@
 </head>
 <body>
   <div class="app">
+    <script src="scripts/shared/icons.js"></script>
     <script src="scripts/shared/layout.js"></script>
-<main class="main-content"> 
-      <section id="help-section" class="help-page">
-        <div class="help-hero">
-          <div class="help-hero-copy">
-            <span class="help-eyebrow">Support Center</span>
-            <h1>Help</h1>
-            <p>
-              Learn how credits, debt, and each game work so you can jump in faster and avoid confusion.
-            </p>
-          </div>
-          <div class="help-hero-panel">
-            <h2>Quick Summary</h2>
-            <ul>
+    <main class="main-content">
+      <section id="help-section" class="page">
+        <div class="page-head">
+          <h1>Help</h1>
+          <p>Learn how credits, debt, and each game work so you can jump in faster and avoid confusion.</p>
+        </div>
+
+        <div class="help-grid">
+          <article class="panel wide help-summary">
+            <h2 class="panel-title">Quick Summary</h2>
+            <ul class="plain-list">
               <li>All games are free to play and use virtual credits only.</li>
               <li>Your progress is stored in your browser with local storage.</li>
               <li>The Bank and loan system help you recover when credits run low.</li>
             </ul>
-          </div>
-        </div>
+          </article>
 
-        <div class="help-grid">
-          <article class="help-card help-card-wide">
-            <h2>How Crazy Casino Works</h2>
+          <article class="panel wide">
+            <h2 class="panel-title">How Crazy Casino Works</h2>
             <p>
               Crazy Casino is a browser-based arcade and casino platform built around short sessions, simple controls, and virtual credits. There is no real-money gambling, no account creation, and no downloads.
             </p>
@@ -62,20 +59,20 @@
             </div>
           </article>
 
-          <article class="help-card">
-            <h2>Credits, Debt, and Bank</h2>
-            <ul class="help-list">
+          <article class="panel">
+            <h2 class="panel-title">Credits, Debt, and Bank</h2>
+            <ul class="plain-list">
               <li>Credits are your main play balance across the site.</li>
               <li>Debt increases when you take a loan and decreases when you repay it.</li>
               <li>The lower your debt, the more you can borrow again.</li>
               <li>Use the Bank page to understand borrowing rules and payment strategy.</li>
             </ul>
-            <a class="help-link" href="bank.html">Open Bank</a>
+            <a class="btn" href="bank.html">Open Bank</a>
           </article>
 
-          <article class="help-card">
-            <h2>Troubleshooting</h2>
-            <ul class="help-list">
+          <article class="panel">
+            <h2 class="panel-title">Troubleshooting</h2>
+            <ul class="plain-list">
               <li>If credits look wrong, refresh the page once before assuming data is lost.</li>
               <li>If progress resets, your browser storage may have been cleared.</li>
               <li>If ads do not appear, an ad blocker or browser privacy setting may be hiding them.</li>
@@ -83,8 +80,8 @@
             </ul>
           </article>
 
-          <article class="help-card help-card-wide">
-            <h2>Game Basics</h2>
+          <article class="panel wide">
+            <h2 class="panel-title">Game Basics</h2>
             <div class="game-help-grid">
               <div class="game-help-item">
                 <h3>Slot</h3>
@@ -114,8 +111,8 @@
             </div>
           </article>
 
-          <article class="help-card">
-            <h2>Common Questions</h2>
+          <article class="panel">
+            <h2 class="panel-title">Common Questions</h2>
             <div class="faq-list">
               <div>
                 <h3>Is this real-money gambling?</h3>
@@ -132,13 +129,13 @@
             </div>
           </article>
 
-          <article class="help-card">
-            <h2>Useful Links</h2>
+          <article class="panel">
+            <h2 class="panel-title">Useful Links</h2>
             <div class="help-actions">
-              <a class="help-link" href="index.html">Browse Games</a>
-              <a class="help-link" href="update.html">View Updates</a>
-              <a class="help-link" href="privacy-policy.html">Privacy Policy</a>
-              <a class="help-link" href="terms-of-service.html">Terms of Service</a>
+              <a class="btn" href="index.html">Browse Games</a>
+              <a class="btn" href="update.html">View Updates</a>
+              <a class="btn" href="privacy-policy.html">Privacy Policy</a>
+              <a class="btn" href="terms-of-service.html">Terms of Service</a>
             </div>
           </article>
         </div>
@@ -147,10 +144,10 @@
   </div>
 <section class="ground-secret" id="groundSecret" aria-label="Hidden easter egg">
     <div class="ground-secret-track">
-      <div class="ground-secret-card">
+      <div class="panel ground-secret-card">
         <h2>You found a coin</h2>
         <p>Pick it up.</p>
-        <button id="groundSecretButton" type="button" onclick="findMoney()">Pick it up</button>
+        <button id="groundSecretButton" class="btn main" type="button" onclick="findMoney()">Pick it up</button>
         <p class="ground-secret-result" id="groundSecretResult" aria-live="polite"></p>
       </div>
     </div>

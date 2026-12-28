@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared/styles.css" />
   <link rel="stylesheet" href="styles/games/cards.css" />
   <link rel="stylesheet" href="styles/games/blackjack.css" />
@@ -19,99 +19,86 @@
 </head>
 <body>
   <div class="app">
+    <script src="scripts/shared/icons.js"></script>
     <script src="scripts/shared/layout.js"></script>
-<main class="main-content">
-      <div class="game-page-hero">
-        <h2>Blackjack</h2>
-        <p>Outplay the dealer, manage your risk, and push toward 21.</p>
-      </div>
-      <section id="blackjack-section" class="blackjack-section">
-        <div class="blackjack-card">
-          <!-- Betting Section -->
-          <div class="betting-section" id="betting-section">
-            <div class="betting-header">
-              <h4>Place Your Bet</h4>
-              <p>Choose your bet amount and deal the cards</p>
-            </div>
-            <div class="bet-input-group">
-              <input type="number" id="bet-amount" min="1" step="1" value="10" placeholder="Enter bet amount" />
-              <div class="quick-bets">
-                <button class="quick-bet" onclick="setBet(10)">$10</button>
-                <button class="quick-bet" onclick="setBet(50)">$50</button>
-                <button class="quick-bet" onclick="setBet(100)">$100</button>
-                <button class="quick-bet" onclick="setBet(500)">$500</button>
-                <button class="quick-bet all-in-btn" onclick="setAllIn()">💰 All In</button>
-              </div>
-            </div>
-            <button class="deal-button" id="deal-btn" onclick="dealCards()">Deal Cards</button>
-          </div>
-
-          <!-- Game Info -->
-          <div class="game-info" id="game-info" style="display: none;">
-            <div class="current-bet">Bet: $<span id="current-bet">0</span></div>
-            <div id="blackjack-message"></div>
-          </div>
-
-          <!-- Game Table -->
-          <div class="blackjack-table" id="game-table" style="display: none;">
-            <!-- Dealer Section (Top) -->
-            <div class="dealer-section">
+    <main class="main-content">
+      <div class="game blackjack">
+        <section class="panel stage">
+          <h1 class="panel-title">Blackjack</h1>
+          <div class="board">
+            <div class="blackjack-table" id="game-table" style="display: none;">
               <div class="blackjack-hand">
-                <div class="hand-header">
-                  <span>🎩 Dealer</span>
-                  <span class="hand-total" id="dealer-total">0</span>
-                </div>
+                <div class="hand-header"><span>Dealer</span><span class="hand-total" id="dealer-total">0</span></div>
                 <div id="dealer-hand" class="cards-row"></div>
               </div>
-            </div>
-
-            <!-- Player Section (Bottom) -->
-            <div class="player-section">
-              <div class="blackjack-hand" id="player-hand-container">
-                <div class="hand-header">
-                  <span>🎲 You</span>
-                  <span class="hand-total" id="player-total">0</span>
+              <div class="player-section">
+                <div class="blackjack-hand" id="player-hand-container">
+                  <div class="hand-header"><span>You</span><span class="hand-total" id="player-total">0</span></div>
+                  <div id="player-hand" class="cards-row"></div>
                 </div>
-                <div id="player-hand" class="cards-row"></div>
-              </div>
-              
-              <!-- Split Hand (if active) -->
-              <div class="blackjack-hand" id="split-hand-container" style="display: none;">
-                <div class="hand-header">
-                  <span>🎲 Split Hand</span>
-                  <span class="hand-total" id="split-total">0</span>
+                <div class="blackjack-hand" id="split-hand-container" style="display: none;">
+                  <div class="hand-header"><span>Split hand</span><span class="hand-total" id="split-total">0</span></div>
+                  <div id="split-hand" class="cards-row"></div>
                 </div>
-                <div id="split-hand" class="cards-row"></div>
               </div>
             </div>
+            <div class="deck" aria-hidden="true"><i></i><i></i><i></i></div>
           </div>
+          <div class="call">
+            <div class="game-info" id="game-info" style="display: none;">
+              <div id="blackjack-message" aria-live="polite"></div>
+              <div class="current-bet">Bet: $<span id="current-bet">0</span></div>
+            </div>
+          </div>
+          <div class="controls" role="group" aria-label="Your bet">
+            <div class="control-group" id="betting-section">
+              <label class="field-box">Bet <input type="number" id="bet-amount" min="1" step="1" value="10" /></label>
+              <div class="picks">
+                <button type="button" class="btn" onclick="setBet(10)">$10</button>
+                <button type="button" class="btn" onclick="setBet(50)">$50</button>
+                <button type="button" class="btn" onclick="setBet(100)">$100</button>
+                <button type="button" class="btn" onclick="setBet(500)">$500</button>
+                <button type="button" class="btn" onclick="setAllIn()">All in</button>
+              </div>
+              <button type="button" class="btn main" id="deal-btn" onclick="dealCards()">Deal cards</button>
+            </div>
+            <div class="control-group blackjack-actions" id="action-buttons" style="display: none;">
+              <button type="button" class="btn main half" id="hit-btn" onclick="hit()" disabled>Hit</button>
+              <button type="button" class="btn half" id="stand-btn" onclick="stand()" disabled>Stand</button>
+              <button type="button" class="btn half" id="double-btn" onclick="doubleDown()" disabled>Double down</button>
+              <button type="button" class="btn half" id="split-btn" onclick="split()" disabled>Split</button>
+            </div>
+          </div>
+        </section>
 
-          <!-- Action Buttons -->
-          <div class="blackjack-actions" id="action-buttons" style="display: none;">
-            <button id="hit-btn" onclick="hit()" disabled>Hit</button>
-            <button id="stand-btn" onclick="stand()" disabled>Stand</button>
-            <button id="double-btn" onclick="doubleDown()" disabled>Double Down</button>
-            <button id="split-btn" onclick="split()" disabled>Split</button>
+        <details class="panel how-to">
+          <summary>How to play</summary>
+          <p>Outplay the dealer, manage your risk, and push toward 21.</p>
+          <div>
+            <div>
+              <h3>Objective</h3>
+              <p>Get closer to 21 than the dealer without going over.</p>
+            </div>
+            <div>
+              <h3>Card values</h3>
+              <p>Number cards are worth face value, face cards 10, Aces 1 or 11.</p>
+            </div>
+            <div>
+              <h3>Actions</h3>
+              <ul>
+                <li><strong>Hit:</strong> Take another card.</li>
+                <li><strong>Stand:</strong> Keep your current hand.</li>
+                <li><strong>Double down:</strong> Double your bet and take exactly one more card.</li>
+                <li><strong>Split:</strong> Turn two cards of the same rank into two separate hands. This costs the same as your original bet.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Winning</h3>
+              <p>Beat the dealer's hand to win 2x your bet. Blackjack (21 with the first two cards) pays 2.5x.</p>
+            </div>
           </div>
-        </div>
-
-        <!-- How It Works Section -->
-        <div class="how-it-works">
-          <h4>How It Works</h4>
-          <div class="how-content">
-            <p><strong>Objective:</strong> Get closer to 21 than the dealer without going over.</p>
-            <p><strong>Card Values:</strong> Number cards worth face value, face cards worth 10, Aces worth 1 or 11.</p>
-            <p><strong>Actions:</strong></p>
-            <ul>
-              <li><strong>Hit:</strong> Take another card</li>
-              <li><strong>Stand:</strong> Keep your current hand</li>
-              <li><strong>Double Down:</strong> Double your bet and take exactly one more card</li>
-              <li><strong>Split:</strong> If you have two cards of the same rank, split them into two separate hands (costs same as original bet)</li>
-            </ul>
-            <p><strong>Winning:</strong> Beat the dealer's hand to win 2x your bet. Blackjack (21 with first two cards) pays 2.5x!</p>
-          </div>
-        </div>
-      </section>
+        </details>
+      </div>
     </main>
 </div>
 

@@ -168,7 +168,8 @@ function refreshPreviewBoard() {
     updateStats();
 }
 
-function renderGrid() {
+// justRevealed: the tile to animate, if any
+function renderGrid(justRevealed = -1) {
     const gridElement = document.getElementById('game-grid');
     gridElement.style.setProperty('--grid-columns', mapSide);
     gridElement.innerHTML = '';
@@ -182,9 +183,8 @@ function renderGrid() {
             tile.classList.remove('locked');
             tile.classList.add(gameBoard[index].type);
             tile.classList.add('revealed');
-            tile.textContent = getIcon(gameBoard[index].type);
-        } else {
-            tile.textContent = '✦';
+            if (index === justRevealed) tile.classList.add('just-revealed');
+            tile.innerHTML = iconSVG(TILE_ICONS[gameBoard[index].type]);
         }
 
         tile.addEventListener('click', () => {
@@ -197,18 +197,7 @@ function renderGrid() {
     }
 }
 
-function getIcon(type) {
-    switch (type) {
-        case 'trap':
-            return '💣';
-        case 'treasure':
-            return '💎';
-        case 'safe':
-            return '✓';
-        default:
-            return '✦';
-    }
-}
+const TILE_ICONS = { trap: 'bomb', treasure: 'diamond', safe: 'check' };
 
 function getRevealedCountByType(type) {
     return gameBoard.filter(tile => tile.revealed && tile.type === type).length;
@@ -254,13 +243,13 @@ function revealTile(index) {
     updateCashOutButton();
 
     if (tile.type === 'treasure') {
-        displayMessage('💎 Treasure found! Multiplier boosted.', 'success');
+        displayMessage('Treasure found! Multiplier boosted.', 'success');
     } else {
-        displayMessage('✓ Safe tile. Keep exploring or cash out.', 'warning');
+        displayMessage('Safe tile. Keep exploring or cash out.', 'warning');
     }
 
     updateStats();
-    renderGrid();
+    renderGrid(index);
 
     // Only traps are left: nothing more to win, so cash out for the player
     if (hiddenBefore.treasure + hiddenBefore.safe === 1) {
@@ -353,7 +342,7 @@ function cashOut() {
     updateCredits(winnings);
     lastGameResult = buildResultRecord('win', winnings);
     updateLastResultPanel(lastGameResult);
-    displayMessage('💰 Cash out! Won: $' + winnings.toFixed(2), 'success');
+    displayMessage('Cash out! Won: $' + winnings.toFixed(2), 'success');
     endGame();
 }
 
@@ -369,7 +358,7 @@ function endGameLoss() {
     revealAllTiles();
     lastGameResult = buildResultRecord('loss', 0);
     updateLastResultPanel(lastGameResult);
-    displayMessage('💥 Trap hit. Round over.', 'danger');
+    displayMessage('Trap hit. Round over.', 'danger');
     endGame();
 }
 

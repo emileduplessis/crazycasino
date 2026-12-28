@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared/styles.css" />
   <link rel="stylesheet" href="styles/games/mines.css" />
   <script>
@@ -18,105 +18,81 @@
 </head>
 <body>
   <div class="app">
+    <script src="scripts/shared/icons.js"></script>
     <script src="scripts/shared/layout.js"></script>
-<main class="main-content"> 
+    <main class="main-content">
+      <div class="game mines">
+        <div class="side">
+          <section class="panel facts">
+            <h2 class="panel-title">Round</h2>
+            <div><span>Multiplier</span><strong id="potential-multiplier">1.00x</strong></div>
+            <div><span>Earnings</span><strong id="potential-earnings">$0.00</strong></div>
+            <div><span>Next tile</span><strong id="pre-game-multiplier">1.20x</strong></div>
+            <div><span>Mine risk</span><strong id="mine-risk">0%</strong></div>
+            <div><span>Opened</span><strong id="opened-tiles">0</strong></div>
+            <div><span>Tiles left</span><strong id="tiles-left">0</strong></div>
+          </section>
+        </div>
 
-      <section id="mines-section" class="mines-section">
-        <div class="mines-hero game-page-hero">
-          <h2>Mines</h2>
+        <section class="panel stage">
+          <h1 class="panel-title">Mines</h1>
+          <div id="game" class="board"></div>
+          <div id="message" class="call" aria-live="polite"></div>
+          <div class="controls" role="group" aria-label="Your bet">
+            <label class="field-box">Bet <input type="number" id="bet" min="0.01" step="0.01" value="1" /></label>
+            <div class="picks">
+              <button type="button" class="btn" id="min-bet-btn" onclick="setMinBet()">Min</button>
+              <button type="button" class="btn" id="max-bet-btn" onclick="setMaxBet()">Max</button>
+            </div>
+            <div class="stepper bomb-controls" role="group" aria-label="Bombs">
+              <button type="button" class="btn" onclick="decreaseBombs()" aria-label="Decrease bombs">−</button>
+              <span class="stepper-value"><i data-icon="bomb"></i> <span id="bomb-count">5</span></span>
+              <button type="button" class="btn" onclick="increaseBombs()" aria-label="Increase bombs">+</button>
+            </div>
+            <button type="button" id="start-game-btn" class="btn main" onclick="startGame()">Start game</button>
+            <button type="button" id="stop-game-btn" class="btn cash" onclick="stopGame()" style="display:none;">Cash out</button>
+          </div>
+        </section>
+
+        <details class="panel how-to">
+          <summary>How to play</summary>
           <p>Push your luck, reveal safe tiles, and cash out before a bomb explodes.</p>
-        </div>
-
-        <div class="game-box">
-          <div class="game-controls-row">
-            <div class="mine-controls">
-              <div class="control-card bet-controls">
-                <label for="bet" class="bet-amount-display">Bet Amount</label>
-                <label class="bet-amount-display-no">Bet:</label>
-                <div class="control-inline">
-                  <button id="min-bet-btn" onclick="setMinBet()">MIN</button>
-                  <input type="number" id="bet" placeholder="$1" min="0.01" step="0.01" value="1" />
-                  <button id="max-bet-btn" onclick="setMaxBet()">MAX</button>
-                </div>
-              </div>
-
-              <div class="control-card bomb-controls">
-                <label>Bombs</label>
-                <div class="control-inline">
-                  <button onclick="decreaseBombs()" aria-label="Decrease bombs">-</button>
-                  <span id="bomb-count">5</span>
-                  <button onclick="increaseBombs()" aria-label="Increase bombs">+</button>
-                </div>
-              </div>
-
-              <div class="control-card multiplier">
-                <span class="multiplier-label">Next Tile Multiplier</span>
-                <strong id="pre-game-multiplier">1.20x</strong>
-              </div>
-
-              <div class="action-buttons">
-                <button id="start-game-btn" onclick="startGame()">Start Game</button>
-                <button id="stop-game-btn" onclick="stopGame()" style="display:none;">Cash Out</button>
-              </div>
+          <div>
+            <div>
+              <h3>Goal</h3>
+              <ul>
+                <li>Open safe tiles to grow your multiplier.</li>
+                <li>Cash out before you hit a bomb.</li>
+                <li>Hitting a bomb ends the round and you lose the bet.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Setup</h3>
+              <ul>
+                <li>Set your bet amount.</li>
+                <li>Choose the number of bombs (more bombs = higher risk).</li>
+                <li>Press Start game to begin.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>During the round</h3>
+              <ul>
+                <li>Each safe tile increases your multiplier.</li>
+                <li>Current earnings update in real time.</li>
+                <li>Use Cash out anytime to keep your winnings.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Tips</h3>
+              <ul>
+                <li>Lower bombs are safer but pay less.</li>
+                <li>Higher bombs are riskier but can pay more.</li>
+                <li>Small, consistent cash-outs reduce variance.</li>
+              </ul>
             </div>
           </div>
-
-          <div class="game-main-row">
-            <div class="game-details">
-              <p><span>Tiles Left</span><strong id="tiles-left">0</strong></p>
-              <p><span>Mine Risk</span><strong id="mine-risk">0%</strong></p>
-              <p><span>Opened Tiles</span><strong id="opened-tiles">0</strong></p>
-              <p><span>Current Multiplier</span><strong id="potential-multiplier">1.00x</strong></p>
-              <p><span>Current Earnings</span><strong id="potential-earnings">$0.00</strong></p>
-            </div>
-
-            <div class="game-grid-container">
-              <div id="game"></div>
-            </div>
-          </div>
-
-          <div id="message" aria-live="polite"></div>
-        </div>
-      </section>
-
-      <section id="mines-info-section" class="info-section">
-        <h3>How to Play Mines</h3>
-        <div class="info-grid">
-          <div>
-            <h4>Goal</h4>
-            <ul>
-              <li>Open safe tiles to grow your multiplier.</li>
-              <li>Cash out before you hit a bomb.</li>
-              <li>Hitting a bomb ends the round and you lose the bet.</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Setup</h4>
-            <ul>
-              <li>Set your bet amount.</li>
-              <li>Choose the number of bombs (more bombs = higher risk).</li>
-              <li>Press Start Game to begin.</li>
-            </ul>
-          </div>
-          <div>
-            <h4>During the Round</h4>
-            <ul>
-              <li>Each safe tile increases your multiplier.</li>
-              <li>Current earnings update in real time.</li>
-              <li>Use Stop Game anytime to cash out safely.</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Tips</h4>
-            <ul>
-              <li>Lower bombs are safer but pay less.</li>
-              <li>Higher bombs are riskier but can pay more.</li>
-              <li>Small, consistent cash-outs reduce variance.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
+        </details>
+      </div>
     </main>
 </div>
 

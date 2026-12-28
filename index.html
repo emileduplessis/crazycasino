@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared/styles.css" />
   <link rel="stylesheet" href="styles/pages/index.css" />
-  <link rel="stylesheet" href="styles/games/treasuremap.css" />
   <script>
   (function() {
     var isMobile = window.matchMedia("(max-width: 767px)").matches;
@@ -21,168 +20,26 @@
 </head>
 <body>
   <div class="app">
+    <script src="scripts/shared/icons.js"></script>
     <script src="scripts/shared/layout.js"></script>
-<main class="main-content"> 
-
-      <section id="home-section" class="home-section">
-        <div class="home-hero">
-          <div class="home-hero-copy">
-            <span class="home-eyebrow">Free-to-play casino arcade</span>
-            <h1>Welcome to Crazy Casino</h1>
-            <p>
-              A collection of free casino and arcade games. Play slots, test your luck, and compete for big wins.
-            </p>
-            <div class="home-hero-actions">
-              <a class="home-primary-link" href="#games-section">Browse games</a>
-              <a class="home-secondary-link" href="update.html">See updates</a>
-            </div>
-          </div>
+    <main class="main-content">
+      <section class="page home">
+        <div class="page-head">
+          <h1>Crazy Casino</h1>
+          <p>Free casino games with play credits. Pick one.</p>
         </div>
-      </section>
-
-      <section id="games-section" class="games-section">
-        <div class="games-section-header">
-          <div>
-            <span class="games-section-kicker">Main Menu</span>
-            <h2>Pick your game</h2>
-          </div>
-          <a class="games-section-link" href="update.html">Latest release notes</a>
-        </div>
-
-        <ul class="games-grid" aria-label="Game catalog">
-          <li class="games-grid-item">
-            <a class="game-card" href="slot.html" style="--card-accent: #f59e0b; --card-accent-soft: rgba(245, 158, 11, 0.16);">
-              <div class="game-card-top">
-                <span class="game-card-badge">Classic</span>
-                <div class="game-icon">🍉</div>
-              </div>
-              <div class="game-card-body">
-                <h3>Slot</h3>
-                <p>Classic reels, quick spins, and clean payout breakdowns.</p>
-              </div>
-              <div class="game-card-footer">
-                <span class="game-card-tag">Fast rounds</span>
-                <span class="game-card-cta">Play now</span>
-              </div>
-            </a>
-          </li>
-          <li class="games-grid-item">
-            <a class="game-card" href="mines.html" style="--card-accent: #ef4444; --card-accent-soft: rgba(239, 68, 68, 0.16);">
-              <div class="game-card-top">
-                <span class="game-card-badge">Risk</span>
-                <div class="game-icon">💣</div>
-              </div>
-              <div class="game-card-body">
-                <h3>Mines</h3>
-                <p>Open safe tiles, grow the multiplier, and cash out before a blast.</p>
-              </div>
-              <div class="game-card-footer">
-                <span class="game-card-tag">High tension</span>
-                <span class="game-card-cta">Play now</span>
-              </div>
-            </a>
-          </li>
-          <li class="games-grid-item">
-            <a class="game-card" href="treasuremap.html" style="--card-accent: #8b5cf6; --card-accent-soft: rgba(139, 92, 246, 0.16);">
-              <div class="game-card-top">
-                <span class="game-card-badge">Grid</span>
-                <div class="game-icon">🗺️</div>
-              </div>
-              <div class="game-card-body">
-                <h3>Treasure Map</h3>
-                <p>Navigate the grid, reveal treasures, and cash out before hitting a trap.</p>
-              </div>
-              <div class="game-card-footer">
-                <span class="game-card-tag">Deep dive</span>
-                <span class="game-card-cta">Play now</span>
-              </div>
-            </a>
-          </li>
-          <li class="games-grid-item">
-            <a class="game-card" href="crash.html" style="--card-accent: #22d3ee; --card-accent-soft: rgba(34, 211, 238, 0.16);">
-              <div class="game-card-top">
-                <span class="game-card-badge">Multiplier</span>
-                <div class="game-icon">🚀</div>
-              </div>
-              <div class="game-card-body">
-                <h3>Crash</h3>
-                <p>Ride the multiplier up and bail out before the round implodes.</p>
-              </div>
-              <div class="game-card-footer">
-                <span class="game-card-tag">Quick cashouts</span>
-                <span class="game-card-cta">Play now</span>
-              </div>
-            </a>
-          </li>
-          <li class="games-grid-item">
-            <a class="game-card" href="blackjack.html" style="--card-accent: #10b981; --card-accent-soft: rgba(16, 185, 129, 0.16);">
-              <div class="game-card-top">
-                <span class="game-card-badge">Table</span>
-                <div class="game-icon">🃏</div>
-              </div>
-              <div class="game-card-body">
-                <h3>Blackjack</h3>
-                <p>Play the dealer, manage decisions, and stay closer to 21.</p>
-              </div>
-              <div class="game-card-footer">
-                <span class="game-card-tag">Strategy</span>
-                <span class="game-card-cta">Play now</span>
-              </div>
-            </a>
-          </li>
-          <li class="games-grid-item">
-            <a class="game-card" href="plinko.html" style="--card-accent: #8b5cf6; --card-accent-soft: rgba(139, 92, 246, 0.16);">
-              <div class="game-card-top">
-                <span class="game-card-badge">Drop game</span>
-                <div class="game-icon">🔺</div>
-              </div>
-              <div class="game-card-body">
-                <h3>Plinko</h3>
-                <p>Drop the ball, bounce through pegs, and hunt the best lane.</p>
-              </div>
-              <div class="game-card-footer">
-                <span class="game-card-tag">Easy to learn</span>
-                <span class="game-card-cta">Play now</span>
-              </div>
-            </a>
-          </li>
-          <li class="games-grid-item">
-            <a class="game-card" href="roulette.html" style="--card-accent: #f43f5e; --card-accent-soft: rgba(244, 63, 94, 0.18);">
-              <div class="game-card-top">
-                <span class="game-card-badge">Table</span>
-                <div class="game-icon">🎯</div>
-              </div>
-              <div class="game-card-body">
-                <h3>Roulette</h3>
-                <p>Call your bet, spin the wheel, and chase clean table payouts.</p>
-              </div>
-              <div class="game-card-footer">
-                <span class="game-card-tag">Classic odds</span>
-                <span class="game-card-cta">Play now</span>
-              </div>
-            </a>
-          </li>
-          <li class="games-grid-item">
-            <a class="game-card" href="stockmarket.html" style="--card-accent: #38bdf8; --card-accent-soft: rgba(56, 189, 248, 0.16);">
-              <div class="game-card-top">
-                <span class="game-card-badge">Simulation</span>
-                <div class="game-icon">〽️</div>
-              </div>
-              <div class="game-card-body">
-                <h3>Stock Market</h3>
-                <p>Watch trends, time entries, and manage risk over longer sessions.</p>
-              </div>
-              <div class="game-card-footer">
-                <span class="game-card-tag">Longer play</span>
-                <span class="game-card-cta">Play now</span>
-              </div>
-            </a>
-          </li>
+        <ul class="game-menu" aria-label="Games">
+          <li><a class="panel" href="slot.html"><i data-icon="slot"></i><strong>Slot</strong><span>Spin the reels and match symbols.</span></a></li>
+          <li><a class="panel" href="mines.html"><i data-icon="mines"></i><strong>Mines</strong><span>Open safe tiles, dodge the bombs.</span></a></li>
+          <li><a class="panel" href="treasuremap.html"><i data-icon="treasuremap"></i><strong>Treasure Map</strong><span>Find the treasure and dodge the traps.</span></a></li>
+          <li><a class="panel" href="crash.html"><i data-icon="crash"></i><strong>Crash</strong><span>Ride the rocket and jump off in time.</span></a></li>
+          <li><a class="panel" href="blackjack.html"><i data-icon="blackjack"></i><strong>Blackjack</strong><span>Beat the dealer to 21.</span></a></li>
+          <li><a class="panel" href="plinko.html"><i data-icon="plinko"></i><strong>Plinko</strong><span>Drop a ball and hope for the edges.</span></a></li>
+          <li><a class="panel" href="roulette.html"><i data-icon="roulette"></i><strong>Roulette</strong><span>Pick a number and spin the wheel.</span></a></li>
+          <li><a class="panel" href="stockmarket.html"><i data-icon="stockmarket"></i><strong>Stock Market</strong><span>Buy low, sell high.</span></a></li>
         </ul>
-
-        <p class="games-footer-note">More games coming soon.</p>
+        <p class="note">More games coming soon.</p>
       </section>
-
     </main>
 </div>
 

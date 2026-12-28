@@ -695,11 +695,7 @@ function buildTriangle() {
 }
 
 function drawBackgroundGrid() {
-  const bgGradient = ctx.createLinearGradient(0, 0, board.width, board.height);
-  bgGradient.addColorStop(0, 'rgba(24, 34, 52, 0.98)');
-  bgGradient.addColorStop(0.72, 'rgba(31, 45, 64, 0.96)');
-  bgGradient.addColorStop(1, 'rgba(43, 57, 77, 0.94)');
-  ctx.fillStyle = bgGradient;
+  ctx.fillStyle = '#0d0d0f';
   ctx.fillRect(0, 0, board.width, board.height);
 }
 
@@ -728,19 +724,15 @@ function drawBins() {
     ctx.translate(-centerX, -centerY);
 
     if (glowAlpha > 0) {
-      ctx.fillStyle = `rgba(147, 197, 253, ${Math.min(0.8, glowAlpha).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.roundRect(bin.x - 2, bin.y - 2, bin.w + 4, bin.h + 4, Math.min(5, bin.h * 0.18));
-      ctx.fill();
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.8, glowAlpha).toFixed(3)})`;
+      ctx.fillRect(bin.x - 2, bin.y - 2, bin.w + 4, bin.h + 4);
     }
 
     ctx.fillStyle = hot
-      ? 'rgba(37, 99, 235, 0.45)'
+      ? '#00d18f'
       : medium
-        ? 'rgba(59, 130, 246, 0.35)'
-        : 'rgba(96, 165, 250, 0.28)';
-    ctx.strokeStyle = hot ? '#1d4ed8' : medium ? '#2563eb' : '#3b82f6';
-    ctx.lineWidth = 1.4;
+        ? '#f4f4f6'
+        : '#222226';
 
     const insetX = 1.6;
     const insetY = 2;
@@ -748,25 +740,21 @@ function drawBins() {
     const boxY = bin.y + insetY;
     const boxW = Math.max(4, bin.w - insetX * 2);
     const boxH = Math.max(4, bin.h - insetY * 2);
-    const radius = Math.min(4, boxH * 0.16);
 
-    ctx.beginPath();
-    ctx.roundRect(boxX, boxY, boxW, boxH, radius);
-    ctx.fill();
-    ctx.stroke();
+    ctx.fillRect(boxX, boxY, boxW, boxH);
 
-    ctx.fillStyle = '#dbeafe';
+    ctx.fillStyle = hot || medium ? '#0a0a0a' : '#b4b4bd';
     const fontByWidth = Math.floor(bin.w * 0.33);
     const maxFont = Math.max(12, Math.floor(16 * canvasScale));
     const minFont = board.width <= 560 ? 10 : 8;
     let labelFont = Math.max(minFont, Math.min(maxFont, fontByWidth));
     const label = formatMultiplierDisplay(bin.multiplier);
 
-    ctx.font = `bold ${labelFont}px Inter`;
+    ctx.font = `600 ${labelFont}px 'JetBrains Mono', monospace`;
     const maxTextWidth = Math.max(4, boxW - 6);
     while (labelFont > minFont && ctx.measureText(label).width > maxTextWidth) {
       labelFont -= 1;
-      ctx.font = `bold ${labelFont}px Inter`;
+      ctx.font = `600 ${labelFont}px 'JetBrains Mono', monospace`;
     }
 
     ctx.textAlign = 'center';
@@ -802,7 +790,7 @@ function triggerBinFlash(bin) {
 }
 
 function drawPegs() {
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#6c6c76';
   for (const peg of pegs) {
     ctx.beginPath();
     ctx.arc(peg.x, peg.y + (peg.recoilOffset || 0), peg.r, 0, Math.PI * 2);
@@ -813,13 +801,8 @@ function drawPegs() {
 function drawBalls() {
   for (const ball of balls) {
     ctx.beginPath();
-    ctx.fillStyle = '#22d3ee';
+    ctx.fillStyle = '#ffffff';
     ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.arc(ball.x - 2.5, ball.y - 2.5, ball.r * 0.35, 0, Math.PI * 2);
     ctx.fill();
   }
 }

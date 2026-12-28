@@ -70,6 +70,9 @@ function resizeWheelCanvas() {
   drawWheel(wheelAngle);
 }
 
+// The numbers on the wheel use a web font: redraw once it has loaded
+document.fonts?.load("600 20px 'JetBrains Mono'").then(() => drawWheel(wheelAngle));
+
 function formatCurrency(value) {
   return Number(value).toLocaleString("en-US", {
     minimumFractionDigits: 2,
@@ -282,7 +285,7 @@ function updateStats() {
 
   const net = stats.returned - stats.wagered;
   statNetEl.textContent = formatCurrency(net);
-  statNetEl.style.color = net >= 0 ? "#34d399" : "#f87171";
+  statNetEl.style.color = net >= 0 ? "#00d18f" : "#ff5c7a";
 }
 
 function addHistoryItem({ number, betLabel, won, amount }) {
@@ -368,9 +371,9 @@ function drawWheel(angle = 0) {
     const start = angle + (index * segmentAngle) - Math.PI / 2;
     const end = start + segmentAngle;
 
-    let fill = "#111827";
-    if (number === "0" || number === "00") fill = "#047857";
-    if (RED_NUMBERS.has(Number(number))) fill = "#b91c1c";
+    let fill = "#000000";
+    if (number === "0" || number === "00") fill = "#00875d";
+    if (RED_NUMBERS.has(Number(number))) fill = "#c22c48";
 
     wheelCtx.beginPath();
     wheelCtx.moveTo(0, 0);
@@ -378,27 +381,30 @@ function drawWheel(angle = 0) {
     wheelCtx.closePath();
     wheelCtx.fillStyle = fill;
     wheelCtx.fill();
+    wheelCtx.lineWidth = 2;
+    wheelCtx.strokeStyle = "#222226";
+    wheelCtx.stroke();
 
     wheelCtx.save();
     wheelCtx.rotate(start + segmentAngle / 2);
     wheelCtx.textAlign = "center";
-    wheelCtx.fillStyle = "#f8fafc";
-    wheelCtx.font = `bold ${fontSize}px Inter`;
+    wheelCtx.fillStyle = "#ffffff";
+    wheelCtx.font = `600 ${fontSize}px 'JetBrains Mono', monospace`;
     wheelCtx.fillText(String(number), radius - markerDistance, 4);
     wheelCtx.restore();
   }
 
   wheelCtx.beginPath();
   wheelCtx.arc(0, 0, centerRadius, 0, Math.PI * 2);
-  wheelCtx.fillStyle = "#0f172a";
+  wheelCtx.fillStyle = "#0d0d0f";
   wheelCtx.fill();
-  wheelCtx.lineWidth = 8;
-  wheelCtx.strokeStyle = "#334155";
+  wheelCtx.lineWidth = 2;
+  wheelCtx.strokeStyle = "#222226";
   wheelCtx.stroke();
 
   wheelCtx.beginPath();
-  wheelCtx.arc(0, 0, 20, 0, Math.PI * 2);
-  wheelCtx.fillStyle = "#fbbf24";
+  wheelCtx.arc(0, 0, 8, 0, Math.PI * 2);
+  wheelCtx.fillStyle = "#ffffff";
   wheelCtx.fill();
 
   wheelCtx.restore();
@@ -450,11 +456,11 @@ function settleRound(number, placedBets) {
     addHistoryItem({ number, betLabel: betSummary, won: true, amount: totalProfit });
 
     statusEl.textContent = `Win! ${winningCount}/${placedBets.length} bets hit on ${number}. +$${formatCurrency(totalProfit)}`;
-    statusEl.style.color = "#34d399";
+    statusEl.style.color = "#00d18f";
   } else {
     addHistoryItem({ number, betLabel: betSummary, won: false, amount: totalWager });
     statusEl.textContent = `Lost. ${number} did not hit any selected bet.`;
-    statusEl.style.color = "#f87171";
+    statusEl.style.color = "#ff5c7a";
   }
 
   updateStats();
@@ -482,7 +488,7 @@ function spinWheel() {
   isSpinning = true;
   spinButton.disabled = true;
   statusEl.textContent = `Spinning ${placedBets.length} bet${placedBets.length > 1 ? "s" : ""}...`;
-  statusEl.style.color = "#93c5fd";
+  statusEl.style.color = "#ffffff";
 
   const resultNumber = ROULETTE_ORDER[Math.floor(Math.random() * ROULETTE_ORDER.length)];
   const targetBase = getLandingAngleForNumber(resultNumber);

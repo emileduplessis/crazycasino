@@ -185,7 +185,7 @@ function dealCards() {
   
   // Update UI
   updateBetDisplay();
-  showBlock("betting-section", false);
+  showElement("betting-section", false);
   showElement("game-info", true);
   showBlock("game-table", true);
   showElement("action-buttons", true);
@@ -215,7 +215,7 @@ function dealCards() {
   
   // Check for instant blackjack
   if (isBlackjack(gameState.playerHand)) {
-    showMessage("🎉 Blackjack! Checking dealer...");
+    showMessage("Blackjack! Checking dealer...");
     setBusy(true);
     setTimeout(() => revealDealerAndSettle(), 800);
   } else {
@@ -403,7 +403,7 @@ function settleBets() {
 
 function resetGame() {
   gameState.isPlaying = false;
-  showBlock("betting-section", true);
+  showElement("betting-section", true);
   showElement("game-info", false);
   showBlock("game-table", false);
   showElement("action-buttons", false);

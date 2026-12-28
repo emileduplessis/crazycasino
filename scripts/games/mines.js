@@ -96,6 +96,7 @@ function startGame() {
         tile.classList.add('tile');
         tile.dataset.index = i;
         tile.style.setProperty('--tile-i', i);
+        tile.innerHTML = iconSVG('diamond') + iconSVG('bomb') + iconSVG('burst');
         bindTileInteraction(tile, i);
         gameBoard[i] = bombIndices.has(i) ? 'bomb' : 'safe';
         game.appendChild(tile);

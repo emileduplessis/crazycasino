@@ -6,7 +6,7 @@
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/shared/styles.css" />
   <script>
   (function() {
@@ -18,44 +18,19 @@
 </head>
 <body>
   <div class="app">
+    <script src="scripts/shared/icons.js"></script>
     <script src="scripts/shared/layout.js"></script>
-<main class="main-content"> 
-
-      <section id="update-section" class="updates-page">
-        <div class="updates-hero">
-          <div class="updates-hero-copy">
-            <h1 class="updates-page-title">Update</h1>
-            <span class="updates-eyebrow">Release Notes</span>
-            <p>
-              Track game reworks, balance changes, new features, and interface updates in a simple changelog view.
-            </p>
-            <div class="updates-hero-meta">
-              <span class="updates-pill">Latest: v2.0.3</span>
-              <span class="updates-pill">Updated 2026-04-23</span>
-              <span class="updates-pill">Since 2025-05-17</span>
-            </div>
-          </div>
-          <aside class="updates-featured-card">
-            <div class="updates-featured-label">Current Patch</div>
-            <div class="updates-featured-version">2.0.3</div>
-            <div class="updates-featured-date">April 23, 2026</div>
-            <ul class="updates-featured-list">
-              <li>New game: Treasure Map</li>
-            </ul>
-          </aside>
+    <main class="main-content">
+      <section id="update-section" class="page">
+        <div class="page-head">
+          <h1>Update</h1>
+          <p>Track game reworks, balance changes, new features, and interface updates in a simple changelog view.</p>
         </div>
 
-        <div class="updates-log-shell">
-          <div class="updates-log-header">
-            <div>
-              <span class="updates-section-kicker">Timeline</span>
-              <h2>Update Log</h2>
-            </div>
-          </div>
-
-          <div class="update-log">
+        <div>
+          <div class="panel updates-log">
+            <h2 class="panel-title">Update log</h2>
             <article class="update-entry is-highlight">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 2.0.3</p>
@@ -67,7 +42,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 2.0.2</p>
@@ -79,7 +53,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 2.0.1</p>
@@ -91,7 +64,6 @@
               </div>
             </article>
             <article class="update-entry is-highlight">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 2.0.0</p>
@@ -104,7 +76,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 1.9.9</p>
@@ -118,7 +89,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.9.8</p>
@@ -130,7 +100,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.9.7</p>
@@ -142,7 +111,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.9.6</p>
@@ -154,7 +122,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.9.5</p>
@@ -166,7 +133,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.9.4</p>
@@ -179,7 +145,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.9.3</p>
@@ -191,7 +156,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.9.2</p>
@@ -203,7 +167,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.9.1</p>
@@ -215,7 +178,6 @@
               </div>
             </article>
             <article class="update-entry is-highlight">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.9.0</p>
@@ -228,7 +190,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.8.7</p>
@@ -241,7 +202,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.8.6</p>
@@ -253,7 +213,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.8.5</p>
@@ -265,7 +224,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.8.4</p>
@@ -278,7 +236,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.8.3</p>
@@ -291,7 +248,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.8.2</p>
@@ -304,7 +260,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.8.1</p>
@@ -316,7 +271,6 @@
               </div>
             </article>
             <article class="update-entry is-highlight">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.8.0</p>
@@ -328,7 +282,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.7.5</p>
@@ -341,7 +294,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.7.4</p>
@@ -353,7 +305,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.7.3</p>
@@ -365,7 +316,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.7.2</p>
@@ -378,7 +328,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.7.1</p>
@@ -391,7 +340,6 @@
               </div>
             </article>
             <article class="update-entry is-highlight">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.7.0</p>
@@ -405,7 +353,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.6.2</p>
@@ -417,7 +364,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.6.1</p>
@@ -430,7 +376,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.6.0</p>
@@ -444,7 +389,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.5.2</p>
@@ -457,7 +401,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.5.1</p>
@@ -470,7 +413,6 @@
               </div>
             </article>
             <article class="update-entry is-highlight">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.5.0</p>
@@ -484,7 +426,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.4.0</p>
@@ -497,7 +438,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.3.0</p>
@@ -510,7 +450,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.2.0</p>
@@ -523,7 +462,6 @@
               </div>
             </article>
             <article class="update-entry is-highlight">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.1.0.0</p>
@@ -537,7 +475,6 @@
               </div>
             </article>
             <article class="update-entry">
-              <div class="update-marker"></div>
               <div class="update-card">
                 <div class="update-topline">
                   <p class="version">Version 0.0.0.0</p>

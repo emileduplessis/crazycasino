@@ -100,7 +100,9 @@ function updateMaxLoanDisplay() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("bankCreditsDisplay").textContent = bankCredits.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    // The deposit box is currently commented out in bank.html
+    const bankCreditsDisplay = document.getElementById("bankCreditsDisplay");
+    if (bankCreditsDisplay) bankCreditsDisplay.textContent = bankCredits.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
     updateMaxLoanDisplay();
 });
 

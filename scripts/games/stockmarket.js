@@ -430,7 +430,7 @@ function drawGraph() {
   const range = getValueRange(filteredData);
 
   // Clear canvas
-  ctx.fillStyle = '#0d0d0d';
+  ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, width, height);
 
   // Draw grid lines
@@ -447,7 +447,7 @@ function drawGraph() {
 
 // Draw grid lines
 function drawGridLines(padding, paddingLeft, graphWidth, graphHeight) {
-  ctx.strokeStyle = '#222';
+  ctx.strokeStyle = '#18181b';
   ctx.lineWidth = 1;
 
   // Vertical grid lines
@@ -471,8 +471,8 @@ function drawGridLines(padding, paddingLeft, graphWidth, graphHeight) {
 
 // Draw axes
 function drawAxes(padding, paddingLeft, graphWidth, graphHeight, filteredData, { minValue, maxValue }) {
-  ctx.strokeStyle = '#666';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#222226';
+  ctx.lineWidth = 1;
 
   // Y axis
   ctx.beginPath();
@@ -487,12 +487,12 @@ function drawAxes(padding, paddingLeft, graphWidth, graphHeight, filteredData, {
   ctx.stroke();
 
   // Draw axis labels
-  ctx.fillStyle = '#aaa';
+  ctx.fillStyle = '#8a8a94';
   const xTickCount = graphWidth < 300 ? 4 : (graphWidth < 450 ? 6 : 10);
   const xLabelFontSize = graphWidth < 300 ? 8 : (graphWidth < 450 ? 9 : 12);
   const xLabelOffset = graphWidth < 300 ? 9 : (graphWidth < 450 ? 11 : 15);
 
-  ctx.font = `${xLabelFontSize}px Inter, sans-serif`;
+  ctx.font = `500 ${xLabelFontSize}px 'JetBrains Mono', monospace`;
   ctx.textAlign = 'center';
 
   // X axis labels (time) for the period on screen
@@ -524,8 +524,8 @@ function drawAxes(padding, paddingLeft, graphWidth, graphHeight, filteredData, {
 
   // Axis titles
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#ccc';
-  ctx.font = 'bold 14px Inter, sans-serif';
+  ctx.fillStyle = '#8a8a94';
+  ctx.font = '500 12px Inter, sans-serif';
   ctx.fillText('Time', paddingLeft + graphWidth / 2, canvas.height - 10);
 
   ctx.save();
@@ -544,11 +544,11 @@ function drawDataLine(padding, paddingLeft, graphWidth, graphHeight, filteredDat
   const timeSpan = Math.max(1, filteredData[filteredData.length - 1].time - startTime);
   const valueRange = maxValue - minValue;
 
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  let lastColor = '#00ff00';
+  let lastColor = '#00d18f';
   let lastX = 0;
   let lastY = 0;
 
@@ -563,7 +563,7 @@ function drawDataLine(padding, paddingLeft, graphWidth, graphHeight, filteredDat
       lastY = y;
     } else {
       // Determine color based on direction
-      const color = point.value >= filteredData[i - 1].value ? '#00ff00' : '#ff0000';
+      const color = point.value >= filteredData[i - 1].value ? '#00d18f' : '#ff5c7a';
 
       ctx.strokeStyle = color;
       ctx.beginPath();
@@ -585,12 +585,12 @@ function drawDataLine(padding, paddingLeft, graphWidth, graphHeight, filteredDat
 
     ctx.fillStyle = lastColor;
     ctx.beginPath();
-    ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
     ctx.fill();
 
     // Draw value label with adaptive decimals
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 13px Inter, sans-serif';
+    ctx.font = "600 13px 'JetBrains Mono', monospace";
     ctx.textAlign = 'center';
     
     let decimals = 2;
@@ -609,8 +609,8 @@ function drawDataLine(padding, paddingLeft, graphWidth, graphHeight, filteredDat
   }
 
   // Draw buy markers
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#3b82f6'; // Blue for buy
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#ffffff'; // White for buy
   ctx.setLineDash([5, 5]);
   
   for (let marker of portfolio.buyMarkers) {
@@ -629,14 +629,14 @@ function drawDataLine(padding, paddingLeft, graphWidth, graphHeight, filteredDat
     }
     const priceLabel = marker.price < 0.01 ? marker.price.toExponential(1) : marker.price.toFixed(decimals);
     
-    ctx.fillStyle = '#3b82f6';
-    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = "600 11px 'JetBrains Mono', monospace";
     ctx.textAlign = 'left';
     ctx.fillText(`BUY: ${priceLabel}¢`, paddingLeft + 5, markerY - 5);
   }
 
   // Draw sell markers
-  ctx.strokeStyle = '#ef4444'; // Red for sell
+  ctx.strokeStyle = '#ff5c7a'; // Red for sell
   
   for (let marker of sellMarkers) {
     const markerY = padding + graphHeight - ((marker.price - minValue) / valueRange) * graphHeight;
@@ -654,8 +654,8 @@ function drawDataLine(padding, paddingLeft, graphWidth, graphHeight, filteredDat
     }
     const priceLabel = marker.price < 0.01 ? marker.price.toExponential(1) : marker.price.toFixed(decimals);
     
-    ctx.fillStyle = '#ef4444';
-    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.fillStyle = '#ff5c7a';
+    ctx.font = "600 11px 'JetBrains Mono', monospace";
     ctx.textAlign = 'left';
     ctx.fillText(`SELL: ${priceLabel}¢`, paddingLeft + 5, markerY + 12);
   }
@@ -822,9 +822,9 @@ function updatePortfolioDisplay() {
     
     // Color based on profit/loss
     if (profitLoss >= 0) {
-      profitLossEl.style.color = '#10b981';
+      profitLossEl.style.color = '#00d18f';
     } else {
-      profitLossEl.style.color = '#ef4444';
+      profitLossEl.style.color = '#ff5c7a';
     }
   }
   
@@ -836,12 +836,12 @@ function updatePortfolioDisplay() {
     // Color based on profit/loss
     if (portfolio.sharesOwned > 0) {
       if (profitLoss >= 0) {
-        totalValueEl.style.color = '#10b981';
+        totalValueEl.style.color = '#00d18f';
       } else {
-        totalValueEl.style.color = '#ef4444';
+        totalValueEl.style.color = '#ff5c7a';
       }
     } else {
-      totalValueEl.style.color = '#10b981';
+      totalValueEl.style.color = '#00d18f';
     }
   }
   
@@ -910,10 +910,10 @@ function updateHeaderStats() {
         // Update color based on positive/negative
         if (changePercent >= 0) {
           headerChangeElement.classList.remove('negative');
-          headerChangeElement.style.color = '#10b981';
+          headerChangeElement.style.color = '#00d18f';
         } else {
           headerChangeElement.classList.add('negative');
-          headerChangeElement.style.color = '#ef4444';
+          headerChangeElement.style.color = '#ff5c7a';
         }
       }
     }
@@ -929,12 +929,12 @@ function updateHeaderStats() {
       if (portfolio.sharesOwned > 0) {
         const profitLoss = totalValue - (portfolio.sharesOwned * portfolio.buyPrice);
         if (profitLoss >= 0) {
-          headerPortfolioElement.style.color = '#10b981';
+          headerPortfolioElement.style.color = '#00d18f';
         } else {
-          headerPortfolioElement.style.color = '#ef4444';
+          headerPortfolioElement.style.color = '#ff5c7a';
         }
       } else {
-        headerPortfolioElement.style.color = '#10b981';
+        headerPortfolioElement.style.color = '#00d18f';
       }
     }
     
