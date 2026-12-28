@@ -1,0 +1,109 @@
+.blackjack .stage { min-height: min(var(--room), 640px); }
+.blackjack .board { width: 100%; }
+.game-info { gap: 14px; }
+
+.current-bet {
+    color: var(--muted);
+    font: 500 13px/21px var(--mono);
+    white-space: nowrap;
+}
+
+.player-section {
+    display: grid;
+    margin-top: 16px;
+    gap: 8px;
+}
+
+.player-section.has-split { grid-template-columns: 1fr 1fr; }
+
+.hand-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.hand-total {
+    color: var(--text);
+    font: 600 20px/1 var(--mono);
+}
+
+.hand-total.bust { color: var(--down); }
+.hand-total.blackjack { color: var(--up); }
+
+/* With two hands, the one in play has a white outline */
+.has-split .blackjack-hand {
+    padding: 10px;
+    border: 1px solid transparent;
+}
+
+.has-split .blackjack-hand.active { border-color: #fff; }
+
+.cards-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    min-height: 140px;
+}
+
+.cards-row .card {
+    --card-width: 100px;
+    --card-height: 140px;
+    border-radius: 4px;
+    box-shadow: none;
+    animation: dealCard 0.25s ease-out backwards;
+}
+
+.card-back,
+.deck i {
+    background: repeating-linear-gradient(45deg, var(--surface-2) 0 5px, var(--line) 5px 6px);
+}
+
+.card.flip-animation { animation: flipCard 0.3s ease-out; }
+
+/* Face-down cards waiting for the first deal */
+.deck {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+#game-table:not([style*="none"]) + .deck { display: none; }
+
+.deck i {
+    width: 100px;
+    height: 140px;
+    border: 1px solid #3d3d45;
+    border-radius: 4px;
+}
+
+@keyframes dealCard {
+    from { opacity: 0; transform: translateY(-16px); }
+}
+
+@keyframes flipCard {
+    from { transform: rotateY(90deg); }
+}
+
+@media (max-width: 600px) {
+    .cards-row { min-height: 112px; }
+
+    .cards-row .card {
+        --card-width: 80px;
+        --card-height: 112px;
+    }
+
+    .player-section.has-split { grid-template-columns: 1fr; }
+    .deck i { width: 80px; height: 112px; }
+
+    /* Two by two */
+    .controls .blackjack-actions .btn { flex: 1 0 40%; height: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cards-row .card { animation: none; }
+}

@@ -1,0 +1,43 @@
+.treasure-game { grid-template-columns: 220px minmax(0, 1fr) 220px; }
+
+.treasuremap-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns, 4), minmax(0, 1fr));
+    gap: 6px;
+    width: min(100%, max(240px, var(--room) - 170px), 580px);
+    container-type: inline-size;
+}
+
+.treasuremap-tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.15s, border-color 0.15s;
+    min-width: 0;
+    font-size: calc(44cqw / var(--grid-columns, 4));
+}
+
+.treasuremap-tile:hover:not(.revealed, .game-over) {
+    border-color: #55555e;
+    background: var(--line);
+}
+
+.treasuremap-tile.revealed,
+.treasuremap-tile.game-over { cursor: default; }
+
+.treasuremap-tile.safe { background: var(--bg); }
+.treasuremap-tile.treasure { border-color: var(--up); background: var(--up-soft); }
+.treasuremap-tile.trap { border-color: var(--down); background: var(--down-soft); }
+
+.result-outcome { margin-bottom: 4px; font-weight: 600; }
+.result-outcome.win, .game-message.success { color: var(--up); }
+.result-outcome.loss, .game-message.danger { color: var(--down); }
+
+@media (max-width: 1200px) {
+    .treasure-game { grid-template-columns: 200px minmax(0, 1fr) 180px; }
+}

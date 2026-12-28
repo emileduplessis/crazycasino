@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/styles.css" />
-  <link rel="stylesheet" href="styles/plinko.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/shared/styles.css" />
+  <link rel="stylesheet" href="styles/games/plinko.css" />
   <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -18,100 +18,92 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
-<main class="main-content">
-      <div class="game-page-hero">
-        <h2>Plinko</h2>
-        <p>Drop balls, chase edge multipliers, and balance risk with consistency.</p>
-      </div>
-
-      <section class="plinko-section">
-        <div class="plinko-card">
-          <div class="plinko-layout">
-            <div class="plinko-board-column">
-              <div class="plinko-board-wrap">
-                <canvas id="plinko-canvas" width="760" height="520"></canvas>
-              </div>
-            </div>
-
-            <div class="plinko-controls">
-              <h4>Drop Controls</h4>
-              <label for="plinko-bet">Bet Amount</label>
-              <input type="number" id="plinko-bet" min="0.01" step="0.01" value="10" />
-
-              <label for="plinko-difficulty">Difficulty</label>
+    <script src="scripts/shared/icons.js"></script>
+    <script src="scripts/shared/layout.js"></script>
+    <main class="main-content">
+      <div class="game plinko">
+        <div class="side">
+          <section class="panel">
+            <h2 class="panel-title">Settings</h2>
+            <div class="field">
+              <label for="plinko-difficulty">Risk</label>
               <select id="plinko-difficulty">
                 <option value="low">Low Risk</option>
                 <option value="normal" selected>Normal</option>
                 <option value="high">High Risk</option>
               </select>
-
-              <div class="plinko-quick-bets">
-                <button type="button" data-bet="1">$1</button>
-                <button type="button" data-bet="10">$10</button>
-                <button type="button" data-bet="50">$50</button>
-                <button type="button" id="plinko-allin">All In</button>
-              </div>
-
-              <div class="plinko-drop-row">
-                <button id="plinko-drop">Drop Ball</button>
-                <div class="plinko-auto-wrap">
-                  <span class="plinko-auto-label">Auto</span>
-                  <label class="plinko-switch">
-                    <input class="plinko-toggle" type="checkbox" id="plinko-auto-toggle" />
-                    <span class="plinko-slider"></span>
-                  </label>
-                </div>
-              </div>
-              <div class="plinko-auto-speed">
-                <span class="plinko-auto-speed-label">Auto drop speed</span>
-                <div class="plinko-auto-speed-row">
-                  <input type="range" id="plinko-auto-speed" min="1" max="20" step="1" value="2" />
-                  <span class="plinko-auto-speed-text" id="plinko-auto-speed-value">2 balls/sec</span>
-                </div>
-              </div>
-              <div id="plinko-status">Ready to drop.</div>
-
-              <div class="plinko-stats">
-                <div><span>Active</span><strong id="plinko-active">0</strong></div>
-                <div><span>Last Total</span><strong id="plinko-last-total">0.00</strong></div>
-              </div>
-
-              <div class="plinko-last">
-                <h5>Last Drops</h5>
-                <div id="plinko-history"></div>
-              </div>
             </div>
+            <label class="check"><input type="checkbox" id="plinko-auto-toggle" /> Auto drop</label>
+            <div class="field">
+              <label for="plinko-auto-speed">Auto speed: <span id="plinko-auto-speed-value">2 balls/sec</span></label>
+              <input type="range" id="plinko-auto-speed" min="1" max="20" step="1" value="2" />
+            </div>
+          </section>
+          <section class="panel facts">
+            <h2 class="panel-title">Totals</h2>
+            <div><span>Net result</span><strong id="plinko-stat-net">0.00</strong></div>
+            <div><span>Total drops</span><strong id="plinko-stat-drops">0</strong></div>
+            <div><span>Wagered</span><strong id="plinko-stat-wagered">0.00</strong></div>
+            <div><span>Paid</span><strong id="plinko-stat-paid">0.00</strong></div>
+            <div><span>Average gain</span><strong id="plinko-stat-average">0.00</strong></div>
+            <div><span>Return</span><strong id="plinko-stat-winrate">0%</strong></div>
+          </section>
+        </div>
 
-            <div class="plinko-insights">
-              <h5>Stats</h5>
-              <div class="plinko-insights-grid">
-                <div><span>Total Drops</span><strong id="plinko-stat-drops">0</strong></div>
-                <div><span>Total Wagered</span><strong id="plinko-stat-wagered">0.00</strong></div>
-                <div><span>Total Paid</span><strong id="plinko-stat-paid">0.00</strong></div>
-                <div><span>Average Gain</span><strong id="plinko-stat-average">0.00</strong></div>
-                <div><span>Return %</span><strong id="plinko-stat-winrate">0%</strong></div>
-                <div><span>Net Result</span><strong id="plinko-stat-net">0.00</strong></div>
-              </div>
+        <section class="panel stage">
+          <h1 class="panel-title">Plinko</h1>
+          <div class="plinko-board-wrap board"><canvas id="plinko-canvas" width="760" height="520"></canvas></div>
+          <div id="plinko-status" class="call" aria-live="polite">Ready to drop.</div>
+          <div class="controls" role="group" aria-label="Your bet">
+            <label class="field-box">Bet <input type="number" id="plinko-bet" min="0.01" step="0.01" value="10" /></label>
+            <div class="picks plinko-quick-bets">
+              <button type="button" class="btn" data-bet="1">$1</button>
+              <button type="button" class="btn" data-bet="10">$10</button>
+              <button type="button" class="btn" data-bet="50">$50</button>
+              <button type="button" class="btn" id="plinko-allin">All in</button>
+            </div>
+            <button type="button" id="plinko-drop" class="btn main">Drop ball</button>
+          </div>
+        </section>
+
+        <div class="side">
+          <section class="panel">
+            <h2 class="panel-title">Last drops</h2>
+            <p class="line"><span>In play</span><strong id="plinko-active">0</strong></p>
+            <p class="line"><span>Last total</span><strong id="plinko-last-total">0.00</strong></p>
+            <div id="plinko-history"></div>
+          </section>
+        </div>
+
+        <details class="panel how-to">
+          <summary>How to play</summary>
+          <p>Drop balls, chase edge multipliers, and balance risk with consistency.</p>
+          <div>
+            <div>
+              <h3>Drop</h3>
+              <ul>
+                <li>Choose your bet amount and click <strong>Drop ball</strong>.</li>
+                <li>The ball bounces through pegs and lands in a multiplier slot.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Risk</h3>
+              <ul>
+                <li>Higher risk gives higher edge multipliers and worse center outcomes.</li>
+                <li>Low center multipliers hit more often; edge multipliers are bigger but rarer.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Payout</h3>
+              <p>Payout = <strong>Bet × Multiplier</strong>.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="plinko-how">
-        <h2>How to Play</h2>
-        <p>
-          1. Choose your bet amount and click <strong>Drop Ball</strong>.<br>
-          2. Pick a difficulty: higher risk gives higher edge multipliers and worse center outcomes.<br>
-          3. The ball bounces through pegs and lands in a multiplier slot.<br>
-          4. Payout = <strong>Bet × Multiplier</strong>.<br>
-          5. Low center multipliers hit more often; edge multipliers are bigger but rarer.<br>
-        </p>
-      </section>
+        </details>
+      </div>
     </main>
 </div>
 
-  <script src="scripts/main.js"></script>
-  <script src="scripts/plinko.js"></script>
+  <script src="scripts/shared/main.js"></script>
+  <script src="scripts/games/plinko.js"></script>
 </body>
 </html>

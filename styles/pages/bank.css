@@ -1,0 +1,45 @@
+/* The two things you can do here */
+.bank-desk,
+.bank-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 8px;
+}
+
+.bank-desk .panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.bank-desk .btn { margin-top: auto; }
+.bank-desk .note { margin-bottom: 14px; }
+.bank-desk .field { margin-bottom: 6px; }
+.bank-desk .field input { height: 42px; font-size: 15px; }
+
+.loan-size {
+    font: 600 32px/1.3 var(--mono);
+    letter-spacing: -0.04em;
+}
+
+.bank-notes { color: var(--muted); font-size: 13px; }
+.bank-notes strong { color: var(--text); font-weight: 500; }
+.formula { color: var(--text); font: 600 15px var(--mono); }
+.formula sup { font-size: 0.7em; }
+
+.bank-notes table {
+    width: 100%;
+    margin: 8px 0;
+    border-collapse: collapse;
+}
+
+.bank-notes th,
+.bank-notes td {
+    padding: 5px 0;
+    border-bottom: 1px solid var(--line-soft);
+    text-align: left;
+}
+
+.bank-notes th { font-weight: 400; }
+.bank-notes td { color: var(--text); font: 500 13px var(--mono); }
+.bank-notes td:last-child,
+.bank-notes th:last-child { text-align: right; }

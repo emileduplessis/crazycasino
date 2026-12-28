@@ -1,0 +1,169 @@
+let credits = parseFloat(localStorage.getItem("credits"));
+if (isNaN(credits)) {
+    credits = 100;
+    localStorage.setItem("credits", credits.toFixed(2));
+}
+let dept = parseFloat(localStorage.getItem("dept"));
+if (isNaN(dept)) {
+    dept = 0;
+    localStorage.setItem("dept", dept.toFixed(2));
+}
+
+function ensurePopupUI() {
+    if (document.getElementById("cc-popup-overlay")) return;
+
+    const style = document.createElement("style");
+    style.id = "cc-popup-style";
+    style.textContent = `
+        #cc-popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 4000;
+            padding: 16px;
+        }
+        #cc-popup-box {
+            box-sizing: border-box;
+            width: min(380px, 100%);
+            padding: 18px;
+            border: 1px solid #222226;
+            background: #0d0d0f;
+            color: #f4f4f6;
+        }
+        #cc-popup-message {
+            margin: 0 0 14px;
+            line-height: 1.5;
+            font-size: 14px;
+            word-break: break-word;
+        }
+        #cc-popup-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+        #cc-popup-close {
+            border: 0;
+            padding: 9px 18px;
+            font: 600 14px 'Inter', sans-serif;
+            background: #fff;
+            color: #0a0a0a;
+            cursor: pointer;
+        }
+        #cc-popup-close:hover {
+            background: #d9d9de;
+        }
+    `;
+    document.head.appendChild(style);
+
+    const overlay = document.createElement("div");
+    overlay.id = "cc-popup-overlay";
+    overlay.innerHTML = `
+        <div id="cc-popup-box" role="dialog" aria-modal="true" aria-live="assertive">
+            <p id="cc-popup-message"></p>
+            <div id="cc-popup-actions">
+                <button id="cc-popup-close" type="button">OK</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const closePopup = () => {
+        overlay.style.display = "none";
+    };
+
+    overlay.addEventListener("click", (event) => {
+        if (event.target === overlay) closePopup();
+    });
+
+    overlay.querySelector("#cc-popup-close").addEventListener("click", closePopup);
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && overlay.style.display === "flex") {
+            closePopup();
+        }
+    });
+}
+
+function showPopup(message) {
+    ensurePopupUI();
+    const overlay = document.getElementById("cc-popup-overlay");
+    const messageEl = document.getElementById("cc-popup-message");
+    if (!overlay || !messageEl) return;
+
+    messageEl.textContent = message;
+    overlay.style.display = "flex";
+}
+
+window.showPopup = showPopup;
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("credits").textContent = credits.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById("debt").textContent = dept.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+});
+
+let _raccoonState = false;
+
+Object.defineProperty(window, "raccoon", {
+    get: function () {
+        _raccoonState = !_raccoonState;
+        console.log(_raccoonState ? "ON" : "OFF");
+        return _raccoonState;
+    },
+    set: function (val) {
+        _raccoonState = Boolean(val);
+    },
+    configurable: true
+});
+
+ document.addEventListener('DOMContentLoaded', () => {
+    
+});
+
+function payDept(amount) {
+    if (amount < dept) {
+        dept -= amount;
+        localStorage.setItem("dept", dept.toFixed(2));
+        document.getElementById("debt").textContent = dept.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
+    return dept;
+}
+
+function updateCreditsDisplay() {
+    document.getElementById("credits").textContent = credits.toLocaleString("en-US", {minimumFractionDigits: 2,maximumFractionDigits: 2});
+    document.getElementById("debt").textContent = dept.toLocaleString("en-US", {minimumFractionDigits: 2,maximumFractionDigits: 2});
+}
+
+function updateCredits(amount) {
+    credits += amount;
+    credits = parseFloat(credits.toFixed(2)); 
+    localStorage.setItem("credits", credits.toFixed(2)); 
+    document.getElementById("credits").textContent = credits.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const savedCredits = localStorage.getItem("credits");
+    if (savedCredits !== null) {
+        credits = parseFloat(savedCredits);
+    }
+
+    updateCreditsDisplay();
+});
+
+function toggleSidebar() {
+    const html = document.documentElement;
+    const isCollapsed = html.classList.toggle("sidebar-collapsed");
+
+    if (isCollapsed) {
+        html.classList.remove("sidebar-expanded");
+    } else {
+        html.classList.add("sidebar-expanded");
+    }
+
+    localStorage.setItem("sidebarCollapsed", isCollapsed);
+
+    // Notify canvas-based games to resize after the sidebar CSS transition (0.3s) finishes
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 320);
+}

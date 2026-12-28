@@ -1,0 +1,49 @@
+.mines { grid-template-columns: 220px minmax(0, 1fr); }
+
+#game {
+    --tile-size: clamp(44px, min(100cqw / 5 - 6px, (var(--room) - 198px) / 5), 110px);
+    display: grid;
+    gap: 6px;
+    width: calc(var(--tile-size) * 5 + 24px);
+    max-width: 100%;
+    touch-action: manipulation;
+}
+
+.tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.15s, border-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    font-size: calc(var(--tile-size) * 0.5);
+}
+
+.tile:hover:not(.revealed, .bomb, .disabled-tile) {
+    border-color: #55555e;
+    background: var(--line);
+}
+
+.tile.disabled-tile { cursor: not-allowed; }
+
+/* A tile holds a diamond, a bomb and an explosion; show the right one */
+.tile .picture { display: none; }
+
+.tile.revealed .picture:nth-child(1),
+.tile:is(.bomb, .show-bomb):not(.bomb-triggered) .picture:nth-child(2),
+.tile.bomb-triggered .picture:nth-child(3) { display: block; }
+
+.tile.revealed,
+.tile.bomb,
+.tile.show-bomb { cursor: default; }
+
+.tile.revealed { border-color: var(--up); background: var(--up-soft); }
+
+.tile.bomb,
+.tile.show-bomb { border-color: #4a2530; background: var(--down-soft); }
+
+.tile.bomb-triggered { border-color: var(--down); background: rgba(255, 92, 122, 0.3); }

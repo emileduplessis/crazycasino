@@ -1,0 +1,81 @@
+.crash { grid-template-columns: 220px minmax(0, 1fr) 250px; }
+
+#gameContainer {
+    position: relative;
+    height: clamp(240px, var(--room) - 160px, 620px);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg);
+}
+
+#gameContainer canvas { display: block; }
+
+#currentMultiplier {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--up);
+    font: 600 clamp(3rem, 14cqw, 6.5rem)/1 var(--mono);
+    letter-spacing: -0.05em;
+    pointer-events: none;
+}
+
+#roundState { color: var(--text); }
+
+.crash-table-header,
+.crash-entry {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    padding: 6px 0;
+    font: 500 12px var(--mono);
+}
+
+.crash-entry { border-top: 1px solid var(--line-soft); }
+.crash-table-header { color: var(--muted); font-family: 'Inter', sans-serif; }
+
+.crash-table-header span:last-child,
+.crash-entry span:last-child { text-align: right; }
+
+.crash-entry.is-win span:last-child { color: var(--up); }
+.crash-entry.is-loss span:last-child { color: var(--down); }
+
+/* The list scrolls inside its panel instead of stretching the page */
+#lastCrashesContainer { position: relative; min-height: 180px; }
+
+#lastCrashes {
+    position: absolute;
+    inset: 76px 14px 12px;
+    overflow-y: auto;
+}
+
+.fair-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 12px;
+}
+
+.fair-row span { color: var(--muted); }
+
+.fair-row code {
+    overflow: hidden;
+    font: 500 11px/1.6 var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fair-row:hover code { white-space: normal; overflow-wrap: anywhere; }
+
+@media (min-width: 1001px) and (max-width: 1400px) {
+    .crash { grid-template-columns: 180px minmax(0, 1fr) 210px; }
+    .crash .field-box input { width: 50px; }
+    .crash .controls { gap: 6px; }
+    .crash .controls .btn { padding: 0 9px; }
+    .crash .controls .half { flex-basis: 95px; }
+}
+
+@media (max-width: 600px) {
+    #gameContainer { height: 260px; }
+}

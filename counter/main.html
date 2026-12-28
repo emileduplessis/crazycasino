@@ -111,17 +111,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = snapshot.val() || {};
     const sorted = Object.entries(data).sort((a,b)=>b[1]-a[1]);
 
-    leaderboardList.innerHTML = sorted.map(([name, score], index)=>{
-      let rankClass = "";
-      if(index===0) rankClass="rank-1";
-      else if(index===1) rankClass="rank-2";
-      else if(index===2) rankClass="rank-3";
+    // Names come from other visitors: only ever insert them as text, never as HTML.
+    leaderboardList.replaceChildren(...sorted.map(([name, score], index) => {
+      const item = document.createElement("li");
+      if (name === username) {
+        item.style.color = "var(--accent)";
+        item.style.fontWeight = "bold";
+      }
 
-      return `<li${name===username?' style="color: var(--accent); font-weight:bold;"':''}>
-                <span class="rank ${rankClass}">${index+1}</span>
-                <span>${name}: ${score}</span>
-              </li>`;
-    }).join("");
+      const rankEl = document.createElement("span");
+      rankEl.className = index < 3 ? `rank rank-${index + 1}` : "rank";
+      rankEl.textContent = index + 1;
+
+      const nameEl = document.createElement("span");
+      nameEl.textContent = `${name}: ${score}`;
+
+      item.append(rankEl, " ", nameEl);
+      return item;
+    }));
 
     const rank = sorted.findIndex(([name])=>name===username)+1;
     myRankEl.textContent = rank>0?`Your rank: ${rank} / ${sorted.length}`:"Your rank: -";
@@ -179,10 +186,17 @@ document.addEventListener("DOMContentLoaded", () => {
       .sort((a,b)=>a.timestamp-b.timestamp)
       .slice(-50);
 
-    chatMessages.innerHTML = messages.map(msg=>{
-      const cls = msg.user===username?"self":"";
-      return `<div class="${cls}"><strong>${msg.user}:</strong> ${msg.text}</div>`;
-    }).join("");
+    // Chat text comes from other visitors: only ever insert it as text, never as HTML.
+    chatMessages.replaceChildren(...messages.map(msg => {
+      const row = document.createElement("div");
+      if (msg.user === username) row.className = "self";
+
+      const author = document.createElement("strong");
+      author.textContent = `${msg.user}:`;
+
+      row.append(author, ` ${msg.text}`);
+      return row;
+    }));
   });
 
   // INIT

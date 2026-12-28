@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/styles.css" />
-  <link rel="stylesheet" href="styles/stockmarket.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/shared/styles.css" />
+  <link rel="stylesheet" href="styles/games/stockmarket.css" />
   <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -18,143 +18,101 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
-<main class="main-content"> 
+    <script src="scripts/shared/icons.js"></script>
+    <script src="scripts/shared/layout.js"></script>
+    <main class="main-content">
+      <div class="game stocks">
+        <section class="panel stage">
+          <h1 class="panel-title">Stock Market</h1>
+          <div class="facts across">
+            <div><span class="stat-card-label">Current Price</span><strong class="stat-card-value" id="header-price">$0.00</strong></div>
+            <div><span class="stat-card-label">24h Change</span><strong class="stat-card-value" id="header-change">+0.00%</strong></div>
+            <div><span class="stat-card-label">Portfolio Value</span><strong class="stat-card-value" id="header-portfolio">$0.00</strong></div>
+            <div><span class="stat-card-label">Shares Owned</span><strong class="stat-card-value" id="header-shares">0.0000</strong></div>
+          </div>
+          <div class="canvas-wrapper"><canvas id="stockmarket-canvas"></canvas></div>
+          <div class="chart-tools">
+            <div class="picks" role="group" aria-label="Time range">
+              <button type="button" class="btn time-filter-btn" onclick="setTimeFilter(10)">10s</button>
+              <button type="button" class="btn time-filter-btn" onclick="setTimeFilter(60)">1m</button>
+              <button type="button" class="btn time-filter-btn" onclick="setTimeFilter(600)">10m</button>
+              <button type="button" class="btn time-filter-btn active" onclick="setTimeFilter(3600)">1h</button>
+              <button type="button" class="btn time-filter-btn" onclick="setTimeFilter(21600)">6h</button>
+              <button type="button" class="btn time-filter-btn" onclick="setTimeFilter(43200)">12h</button>
+              <button type="button" class="btn time-filter-btn" onclick="setTimeFilter(86400)">1d</button>
+              <button type="button" class="btn time-filter-btn" onclick="setTimeFilter('all')">All</button>
+            </div>
+          </div>
+          <div class="controls" role="group" aria-label="Buy and sell">
+            <div class="control-group">
+              <label class="field-box"><span class="bar-word">Shares</span> <input type="number" id="buy-amount" aria-label="Shares to buy" min="0.0001" step="0.0001" value="1.0000" oninput="updateBuyCost()" /> <small id="buy-cost-display">$0.00</small></label>
+              <button type="button" id="buy-btn" onclick="buyStock()" class="btn main">Buy</button>
+              <button type="button" class="btn" onclick="setMaxBuy(); buyStock();">Buy max</button>
+            </div>
+            <div class="control-group" id="sell-group">
+              <label class="field-box"><span class="bar-word">Shares</span> <input type="number" id="sell-amount" aria-label="Shares to sell" min="0.0001" step="0.0001" value="0.0000" /></label>
+              <button type="button" onclick="sellCustomStock()" class="btn cash">Sell</button>
+              <button type="button" class="btn" onclick="setSellMax(); sellCustomStock();">Sell max</button>
+            </div>
+          </div>
+        </section>
 
-      <section id="stockmarket-section" class="stockmarket-section" style="padding: 0;">
-        <div class="market-header">
-          <div class="market-title-section">
-            <h3 style="margin: 0;">〽️ Stock Market Trading</h3>
-            <div class="market-status">
-              <span class="status-indicator"></span>
-              <span class="status-text">Market Open</span>
+        <div class="side">
+          <section class="panel">
+            <h2 class="panel-title">Risk</h2>
+            <div class="risk-buttons" role="group" aria-label="Volatility">
+              <button type="button" class="risk-btn" id="risk-low" onclick="setRiskLevel('low')">Low<span>Low volatility</span></button>
+              <button type="button" class="risk-btn" id="risk-normal" onclick="setRiskLevel('normal')" data-default>Normal<span>Medium volatility</span></button>
+              <button type="button" class="risk-btn" id="risk-high" onclick="setRiskLevel('high')">High<span>High volatility</span></button>
             </div>
-          </div>
-          <div class="market-stats">
-            <div class="market-stat-card">
-              <div class="stat-card-label">Current Price</div>
-              <div class="stat-card-value" id="header-price">$0.00</div>
+          </section>
+          <section class="panel stock-settings">
+            <h2 class="panel-title">Time</h2>
+            <div class="field">
+              <label for="update-interval">Update speed (ms)</label>
+              <input type="number" id="update-interval" min="50" max="1000" step="50" value="200" onchange="updateIntervalValue()" />
             </div>
-            <div class="market-stat-card">
-              <div class="stat-card-label">24h Change</div>
-              <div class="stat-card-value" id="header-change">+0.00%</div>
-            </div>
-            <div class="market-stat-card">
-              <div class="stat-card-label">Portfolio Value</div>
-              <div class="stat-card-value" id="header-portfolio">$0.00</div>
-            </div>
-            <div class="market-stat-card">
-              <div class="stat-card-label">Shares Owned</div>
-              <div class="stat-card-value" id="header-shares">0.0000</div>
-            </div>
-          </div>
+            <p class="note" id="time-conversion">1 real-time second = 5.0 in-game seconds</p>
+            <button type="button" class="btn" onclick="slowTime()" title="Slow time to 1000ms">Slow down time</button>
+            <button type="button" class="btn" id="reset-btn" onclick="resetGraph()">Reset graph</button>
+          </section>
         </div>
-        
-        <!-- Risk Level Selector -->
-        <div class="risk-selector-panel">
-          <div class="risk-buttons">
-            <button class="risk-btn" id="risk-low" onclick="setRiskLevel('low')">🛡️ Low Risk<br><span class="risk-desc">Low Volatility</span></button>
-            <button class="risk-btn" id="risk-normal" onclick="setRiskLevel('normal')" data-default>⚖️ Normal Risk<br><span class="risk-desc">Medium Volatility</span></button>
-            <button class="risk-btn" id="risk-high" onclick="setRiskLevel('high')">🚀 High Risk<br><span class="risk-desc">High Volatility</span></button>
-          </div>
-        </div>
-        
-        <div class="game-box stockmarket-container">
-              <div class="stockmarket-graph-container">
-                <div class="graph-header">
-                  <div class="time-filter-buttons">
-                    <button class="slow-time-btn" onclick="slowTime()" title="Slow time to 1000ms">⏱️ Slow Down Time</button>
-                    <button class="time-filter-btn" onclick="setTimeFilter(10)">10s</button>
-                    <button class="time-filter-btn" onclick="setTimeFilter(60)">1m</button>
-                    <button class="time-filter-btn" onclick="setTimeFilter(600)">10m</button>
-                    <button class="time-filter-btn active" onclick="setTimeFilter(3600)">1h</button>
-                    <button class="time-filter-btn" onclick="setTimeFilter(21600)">6h</button>
-                    <button class="time-filter-btn" onclick="setTimeFilter(43200)">12h</button>
-                    <button class="time-filter-btn" onclick="setTimeFilter(86400)">1d</button>
-                    <button class="time-filter-btn" onclick="setTimeFilter('all')">All</button>
-                  </div>
-                </div>
-                <div class="canvas-wrapper">
-                  <canvas id="stockmarket-canvas"></canvas>
-                </div>
-              </div>
-              <div class="stockmarket-settings">
-                <div class="trading-card">
-                  <h4 class="card-title">💰 Buy Shares</h4>
-                  <div class="setting-row">
-                    <label for="buy-amount">Amount</label>
-                    <div class="input-with-button">
-                      <input type="number" id="buy-amount" min="0.0001" step="0.0001" value="1.0000" oninput="updateBuyCost()" />
-                    </div>
-                  </div>
-                  <div class="cost-display">
-                    <span class="cost-label">Total Cost</span>
-                    <span id="buy-cost-display" class="cost-value">$0.00</span>
-                  </div>
-                  <div class="button-group">
-                    <button id="buy-btn" onclick="buyStock()" class="buy-button">Buy Now</button>
-                    <button onclick="setMaxBuy(); buyStock();" class="buy-button">Buy Max</button>
-                  </div>
-                </div>
 
-                <div class="sell-card" id="sell-group">
-                  <h4 class="card-title">📉 Sell Shares</h4>
-                  <div class="setting-row">
-                    <label for="sell-amount">Amount</label>
-                    <div class="input-with-button">
-                      <input type="number" id="sell-amount" min="0.0001" step="0.0001" value="0.0000" />
-                    </div>
-                  </div>
-                  <div class="button-group">
-                    <button onclick="sellCustomStock()" class="sell-button">Sell Now</button>
-                    <button onclick="setSellMax(); sellCustomStock();" class="sell-button">Sell Max</button>
-                  </div>
-                </div>
-
-                <div class="settings-card">
-                  <h4 class="card-title">⚙️ Settings</h4>
-                  <div class="setting-row">
-                    <label for="update-interval">Update Speed</label>
-                    <input type="number" id="update-interval" min="50" max="1000" step="50" value="200" onchange="updateIntervalValue()" />
-                    <span class="input-suffix">ms</span>
-                    <small class="time-conversion" id="time-conversion">1 real-time second = 5.0 in-game seconds</small>
-                  </div>
-                  <button id="reset-btn" onclick="resetGraph()" class="reset-button">🔄 Reset Graph</button>
-                </div>
-              </div>
-            </div>
-      </section>
-
-      <section id="info-section" class="info-section" style="margin-top: 40px; padding: 20px; border-radius: 12px;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <details class="panel how-to">
+          <summary>How to play</summary>
+          <p>Watch trends, time your entries, and manage risk over longer sessions.</p>
           <div>
-            <h3 style="color: #10b981; margin-top: 0;">How to Play</h3>
-            <ul style="color: #cbd5e1; line-height: 1.8;">
-              <li><strong>Buy Shares:</strong> Enter the number of shares you want to buy and click "Buy". The cost is shown in real-time.</li>
-              <li><strong>Sell Shares:</strong> Once you own shares, you can sell all of them or a custom amount with the buttons below.</li>
-              <li><strong>Track Your Portfolio:</strong> See your average buy price, current value per share, and total portfolio value.</li>
-              <li><strong>Read the Graph:</strong> Watch the blue dashed lines for your buy prices and red dashed lines for your sell prices.</li>
-              <li><strong>Use Time Filters:</strong> Toggle between last 10 seconds, last minute, last hour, or the full graph view.</li>
-            </ul>
+            <div>
+              <h3>Trading</h3>
+              <ul>
+                <li><strong>Buy:</strong> Enter the number of shares you want. The cost is shown in real time.</li>
+                <li><strong>Sell:</strong> Sell all your shares or a custom amount.</li>
+                <li><strong>Goal:</strong> Buy low and sell high, riding the trends.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Reading the graph</h3>
+              <ul>
+                <li>White dashed lines mark your buy prices.</li>
+                <li>Red dashed lines mark your sell prices.</li>
+                <li>Markers stay until you sell all shares and buy again.</li>
+                <li>Switch between the last 10 seconds, minute, hour, or the full graph.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Price momentum</h3>
+              <ul>
+                <li>Prices don't move randomly. There's a 60% chance the price continues in the same direction and a 40% chance it reverses.</li>
+                <li>Each tick mixes the previous change (70% of it) with a random component, which creates trends and reversals.</li>
+              </ul>
+            </div>
           </div>
-          <div>
-            <h3 style="color: #10b981; margin-top: 0;">How It Works</h3>
-            <ul style="color: #cbd5e1; line-height: 1.8;">
-              <li><strong>Price Momentum:</strong> Prices don't move randomly - they have momentum! There's a 60% chance the price continues in the same direction and 40% chance it reverses, creating realistic trending patterns with consecutive green or red candles.</li>
-              <li><strong>Calculation:</strong> Each tick, the price change uses both the momentum from the previous change (70% of it) and a random component, creating natural market-like behavior with trends and reversals.</li>
-              <li><strong>Your Holdings:</strong> Your portfolio updates automatically as prices change. The current value shows your potential profit or loss in real-time.</li>
-              <li><strong>Buy Markers:</strong> Blue dashed lines on the graph mark all your buy prices, helping you track your entry points and identify patterns.</li>
-              <li><strong>Sell Markers:</strong> Red dashed lines mark your sell prices. Markers persist until you sell all shares and buy again.</li>
-              <li><strong>Goal:</strong> Buy low and sell high, riding the trends to maximize your profits! Good luck!</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
+        </details>
+      </div>
     </main>
 </div>
 
-  <script src="scripts/main.js"></script>
-  <script src="scripts/stockmarket.js"></script>
+  <script src="scripts/shared/main.js"></script>
+  <script src="scripts/games/stockmarket.js"></script>
 </body>
 </html>

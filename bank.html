@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   
-  <link rel="stylesheet" href="styles/styles.css" />
-  <link rel="stylesheet" href="styles/bank.css" />
+  <link rel="stylesheet" href="styles/shared/styles.css" />
+  <link rel="stylesheet" href="styles/pages/bank.css" />
   <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -19,92 +19,73 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
-<main class="main-content" style="text-align: left; align-items: left;">
-      <h3 style="margin: 0; display: flex;">Bank</h3>
-      <section id="loan-section">
-        <!--<div class="bank">
-          <h2>Bank</h2>
-          <div><span id="bankCreditsDisplay">0</span>$</div>
-          <button id="deposite" onclick="depositeBank()">Deposite</button>
-          <input type="number" placeholder="$" id="depositeInput"><br>
-          <button id="take" onclick="takeBank()">Take</button>
-          <input type="number" placeholder="$" id="takeInput">
-        </div>-->
-
-        <div class="loan">
-          <h3>Loan</h3>
-          <p>- You can only have loan when you have less than 100 credits <br>
-         - You will have to pay your dept back<br>
-         - The less dept you have the more you can loan<br></p>
-          <button onclick="takeLoan()">Take <span id="maxLoan">0</span>$ Loan</button>
-          <br><br>
-          <label for="payment-amount">Payment Amount</label>
-          <input type="number" id="payment-amount" min="0" />
-          <button onclick="payLoan()">Pay Loan</button>
+    <script src="scripts/shared/icons.js"></script>
+    <script src="scripts/shared/layout.js"></script>
+    <main class="main-content">
+      <section class="page">
+        <div class="page-head">
+          <h1>Bank</h1>
+          <p>Take a loan when you run low, and pay back your debt.</p>
+        </div>
+        <div class="bank-desk">
+          <section class="panel" id="loan-section">
+            <h2 class="panel-title">Loan</h2>
+            <p class="loan-size"><span id="maxLoan">0</span>$</p>
+            <p class="note">The less debt you have, the more you can borrow.</p>
+            <button type="button" class="btn main" onclick="takeLoan()">Take loan</button>
+          </section>
+          <section class="panel">
+            <h2 class="panel-title">Pay back</h2>
+            <div class="field">
+              <label for="payment-amount">Payment amount</label>
+              <input type="number" id="payment-amount" min="0" />
+            </div>
+            <button type="button" class="btn main" onclick="payLoan()">Pay loan</button>
+          </section>
+        </div>
+        <div class="bank-notes">
+          <section class="panel">
+            <h2 class="panel-title">Taking a loan</h2>
+            <ul class="plain-list">
+              <li>You can <strong>only take a loan</strong> when your total credits are <strong>less than 100</strong>.</li>
+              <li>The full amount is added to both your <strong>credits</strong> and your <strong>debt</strong>.</li>
+              <li>You can spend the loan immediately.</li>
+            </ul>
+          </section>
+          <section class="panel">
+            <h2 class="panel-title">How much you can borrow</h2>
+            <p class="formula">1000 ÷ 2<sup>(debt ÷ 1000)</sup></p>
+            <table>
+              <tr><th scope="col">Your debt</th><th scope="col">Max loan</th></tr>
+              <tr><td>$0</td><td>$1000</td></tr>
+              <tr><td>$1000</td><td>$500</td></tr>
+              <tr><td>$2000</td><td>$250</td></tr>
+              <tr><td>$3000</td><td>$125</td></tr>
+            </table>
+            <p>Pay back debt gradually to unlock bigger loans again.</p>
+          </section>
+          <section class="panel">
+            <h2 class="panel-title">Paying it back</h2>
+            <ul class="plain-list">
+              <li>Enter any amount and press <strong>Pay loan</strong>, up to your credits and remaining debt.</li>
+              <li>Your debt drops by exactly what you pay.</li>
+              <li><strong>No interest.</strong> You only pay back what you borrowed.</li>
+            </ul>
+          </section>
+          <section class="panel">
+            <h2 class="panel-title">Tips</h2>
+            <ul class="plain-list">
+              <li><strong>Early on:</strong> Borrow the full $1000 to get your games going quickly.</li>
+              <li><strong>Keep debt low:</strong> High debt means small loans, so pay early.</li>
+              <li><strong>Plan ahead:</strong> Only borrow if you know how you will repay.</li>
+            </ul>
+          </section>
         </div>
       </section>
-
-      <section id="loan-info-section" class="info-section" style="padding: 20px; border-radius: 12px;">
-        <h3 style="color: #10b981; margin-top: 0;">How the Loan System Works</h3>
-        
-        <div style="display: grid; grid-template-columns: 1fr; gap: 20px; color: #cbd5e1; line-height: 1.8;">
-          <div>
-            <h4 style="color: #60a5fa;">Requirements for Taking a Loan</h4>
-            <ul style="margin: 10px 0; padding-left: 20px;">
-              <li>You can <strong>only take a loan</strong> when your total credits (in pocket + in bank) is <strong>less than 100</strong></li>
-              <li>When you take a loan, the full amount is added to both your <strong>credits</strong> and your <strong>debt</strong></li>
-              <li>You keep the loan balance as spending credits immediately</li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 style="color: #60a5fa;">How the Max Loan is Calculated</h4>
-            <p style="margin: 10px 0; padding: 10px; background-color: rgba(96, 165, 250, 0.1); border-left: 3px solid #60a5fa; border-radius: 4px;">
-              <strong>Formula:</strong> Maximum Loan = 1000 ÷ 2<sup>(Debt ÷ 1000)</sup>
-            </p>
-            <ul style="margin: 10px 0; padding-left: 20px;">
-              <li><strong>Starting with 0 debt:</strong> You can borrow up to <strong>$1000</strong></li>
-              <li><strong>As debt increases:</strong> The maximum loan amount <strong>decreases exponentially</strong></li>
-              <li><strong>Example progression:</strong>
-                <ul style="margin: 5px 0; padding-left: 20px;">
-                  <li>$0 debt → Max loan: $1000</li>
-                  <li>$1000 debt → Max loan: $500</li>
-                  <li>$2000 debt → Max loan: $250</li>
-                  <li>$3000 debt → Max loan: $125</li>
-                </ul>
-              </li>
-              <li>This forces you to <strong>pay back debt gradually</strong> to access new loans</li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 style="color: #60a5fa;">How Payment Works</h4>
-            <ul style="margin: 10px 0; padding-left: 20px;">
-              <li>To pay back your loan, use the <strong>Payment Amount</strong> input</li>
-              <li>Enter any amount and click <strong>Pay Loan</strong></li>
-              <li>Your credits are deducted and debt is reduced by the same amount (1:1 ratio)</li>
-              <li>You can pay any amount up to your current credit balance and remaining debt</li>
-              <li><strong>No interest charges</strong> – you only pay back what you borrowed</li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 style="color: #60a5fa;">Strategy Tips</h4>
-            <ul style="margin: 10px 0; padding-left: 20px;">
-              <li><strong>Early stage:</strong> Borrow the full $1000 to bootstrap your games quickly</li>
-              <li><strong>Compound effect:</strong> Win games → Get more credits → Pay debt gradually → Take more loans</li>
-              <li><strong>High debt = Low loans:</strong> Paying back debt early is essential for accessing future borrowing</li>
-              <li><strong>Risk management:</strong> Only borrow if you have a plan to repay (e.g., profitable game strategy)</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-    
     </main>
 </div>
 
-  <script src="scripts/main.js"></script>
-  <script src="scripts/bank.js"></script>
+  <script src="scripts/shared/main.js"></script>
+  <script src="scripts/pages/bank.js"></script>
 </body>
 </html>

@@ -1,0 +1,32 @@
+.plinko { grid-template-columns: 220px minmax(0, 1fr) 220px; }
+
+.plinko-board-wrap {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: max(320px, (var(--room) - 165px) * 760 / 520);
+    min-width: 0;
+    overflow: hidden;
+}
+
+#plinko-canvas { display: block; }
+
+#plinko-history {
+    max-height: calc(var(--room) - 140px);
+    margin-top: 4px;
+    overflow-y: auto;
+}
+
+#plinko-history .win-entry {
+    padding: 6px 0;
+    border-top: 1px solid var(--line-soft);
+    font: 500 12px/1.5 var(--mono);
+}
+
+@media (max-width: 1200px) {
+    .plinko { grid-template-columns: 190px minmax(0, 1fr) 190px; }
+}
+
+@media (max-width: 1000px) {
+    #plinko-history { max-height: 200px; }
+}

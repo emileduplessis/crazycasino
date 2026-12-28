@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/styles.css" />
-  <link rel="stylesheet" href="styles/roulette.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/shared/styles.css" />
+  <link rel="stylesheet" href="styles/games/roulette.css" />
   <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -18,117 +18,109 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
+    <script src="scripts/shared/icons.js"></script>
+    <script src="scripts/shared/layout.js"></script>
     <main class="main-content">
-      <div class="game-page-hero">
-        <h2>Roulette</h2>
-        <p>Pick your pocket, spin the wheel, and watch momentum decide the round.</p>
-      </div>
-
-      <section class="roulette-section">
-        <div class="roulette-card">
-          <div class="roulette-layout">
-            <div class="roulette-main-column">
-              <div class="roulette-wheel-wrap">
-                <canvas id="roulette-wheel" width="800" height="800" aria-label="Roulette wheel"></canvas>
-                <div class="roulette-pointer" aria-hidden="true"></div>
-              </div>
-
-              <div class="roulette-table" id="roulette-table">
-                <div class="roulette-table-inner">
-                  <div class="roulette-straight-grid" id="roulette-straight-grid"></div>
-                  <div class="roulette-dozens" id="roulette-dozens">
-                    <button type="button" class="roulette-bet-btn roulette-outside-btn" data-type="dozen1">1 to 12</button>
-                    <button type="button" class="roulette-bet-btn roulette-outside-btn" data-type="dozen2">13 to 24</button>
-                    <button type="button" class="roulette-bet-btn roulette-outside-btn" data-type="dozen3">25 to 36</button>
-                  </div>
-                  <div class="roulette-evens" id="roulette-evens">
-                    <button type="button" class="roulette-bet-btn roulette-outside-btn" data-type="low">1 to 18</button>
-                    <button type="button" class="roulette-bet-btn roulette-outside-btn" data-type="even">Even</button>
-                    <button type="button" class="roulette-bet-btn roulette-color-btn roulette-red-btn" data-type="red" aria-label="Bet red"></button>
-                    <button type="button" class="roulette-bet-btn roulette-color-btn roulette-black-btn" data-type="black" aria-label="Bet black"></button>
-                    <button type="button" class="roulette-bet-btn roulette-outside-btn" data-type="odd">Odd</button>
-                    <button type="button" class="roulette-bet-btn roulette-outside-btn" data-type="high">19 to 36</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="roulette-status" id="roulette-status">Choose a bet and spin.</div>
+      <div class="game roulette">
+        <div class="side">
+          <section class="panel">
+            <h1 class="panel-title">Roulette</h1>
+            <div class="roulette-wheel-wrap">
+              <canvas id="roulette-wheel" width="800" height="800" aria-label="Roulette wheel"></canvas>
+              <div class="roulette-pointer" aria-hidden="true"></div>
             </div>
+          </section>
+          <section class="panel facts" id="roulette-result-strip">
+            <div><span>Last result</span><strong id="roulette-last-result">-</strong></div>
+            <div><span>Net</span><strong id="roulette-stat-net">0.00</strong></div>
+            <div><span>Spins</span><strong id="roulette-stat-spins">0</strong></div>
+            <div><span>Wagered</span><strong id="roulette-stat-wagered">0.00</strong></div>
+            <div><span>Returned</span><strong id="roulette-stat-returned">0.00</strong></div>
+          </section>
+        </div>
 
-            <aside class="roulette-side-panel">
-              <div class="roulette-panel-block roulette-control-bar">
-                <label for="roulette-bet">Bet Amount</label>
-                <input type="number" id="roulette-bet" min="0.01" step="0.01" value="10" />
-                <div class="roulette-quick-bets">
-                  <button type="button" data-bet="10">10</button>
-                  <button type="button" data-bet="50">50</button>
-                  <button type="button" data-bet="100">100</button>
-                  <button type="button" id="roulette-allin">All In</button>
+        <div class="side">
+          <section class="panel stage">
+            <h2 class="panel-title">Table</h2>
+            <div class="roulette-table" id="roulette-table">
+              <div class="roulette-table-inner">
+                <div class="roulette-straight-grid" id="roulette-straight-grid"></div>
+                <div class="roulette-dozens" id="roulette-dozens">
+                  <button type="button" class="roulette-bet-btn" data-type="dozen1">1 to 12</button>
+                  <button type="button" class="roulette-bet-btn" data-type="dozen2">13 to 24</button>
+                  <button type="button" class="roulette-bet-btn" data-type="dozen3">25 to 36</button>
                 </div>
-                <button id="roulette-spin">Spin</button>
-              </div>
-
-              <div class="roulette-panel-block roulette-bets-list-block">
-                <div class="roulette-bets-header">
-                  <span>Active Bets</span>
-                  <button type="button" id="roulette-clear-bets">Clear All</button>
-                </div>
-                <div id="roulette-selection" class="roulette-selection"></div>
-                <div class="roulette-bets-total">Total stake: <strong id="roulette-bets-total">$0.00</strong></div>
-              </div>
-
-              <div class="roulette-panel-block roulette-result-strip" id="roulette-result-strip">
-                <span class="result-label">Last result</span>
-                <strong id="roulette-last-result">-</strong>
-              </div>
-
-              <div class="roulette-panel-block roulette-insights">
-                <h4>Session Stats</h4>
-                <div class="roulette-insights-grid">
-                  <div><span>Spins</span><strong id="roulette-stat-spins">0</strong></div>
-                  <div><span>Total Wagered</span><strong id="roulette-stat-wagered">0.00</strong></div>
-                  <div><span>Total Returned</span><strong id="roulette-stat-returned">0.00</strong></div>
-                  <div><span>Net</span><strong id="roulette-stat-net">0.00</strong></div>
+                <div class="roulette-evens" id="roulette-evens">
+                  <button type="button" class="roulette-bet-btn" data-type="low">1 to 18</button>
+                  <button type="button" class="roulette-bet-btn" data-type="even">Even</button>
+                  <button type="button" class="roulette-bet-btn roulette-number-red" data-type="red">Red</button>
+                  <button type="button" class="roulette-bet-btn roulette-number-black" data-type="black">Black</button>
+                  <button type="button" class="roulette-bet-btn" data-type="odd">Odd</button>
+                  <button type="button" class="roulette-bet-btn" data-type="high">19 to 36</button>
                 </div>
               </div>
-
-              <div class="roulette-panel-block roulette-history-wrap">
-                <h4>Last Spins</h4>
-                <div class="roulette-history" id="roulette-history" aria-label="Recent results"></div>
+            </div>
+            <div class="call" id="roulette-status" aria-live="polite">Choose a bet and spin.</div>
+            <div class="controls" role="group" aria-label="Your bet">
+              <label class="field-box">Per spot <input type="number" id="roulette-bet" min="0.01" step="0.01" value="10" /></label>
+              <div class="picks roulette-quick-bets">
+                <button type="button" class="btn" data-bet="10">10</button>
+                <button type="button" class="btn" data-bet="50">50</button>
+                <button type="button" class="btn" data-bet="100">100</button>
+                <button type="button" class="btn" id="roulette-allin">All in</button>
               </div>
-            </aside>
+              <button type="button" id="roulette-spin" class="btn main">Spin</button>
+            </div>
+          </section>
+          <div class="roulette-lists">
+            <section class="panel">
+              <h2 class="panel-title">Your bets <button type="button" class="text-btn" id="roulette-clear-bets">Clear all</button></h2>
+              <div id="roulette-selection" class="roulette-selection"></div>
+              <p class="line"><span>Total stake</span><strong id="roulette-bets-total">$0.00</strong></p>
+            </section>
+            <section class="panel">
+              <h2 class="panel-title">Last spins</h2>
+              <div class="roulette-history" id="roulette-history" aria-label="Recent results"></div>
+            </section>
           </div>
         </div>
-      </section>
 
-      <section class="roulette-how">
-        <h4>How to Play Roulette</h4>
-        <div class="how-content">
-          <p><strong>Wheel Type:</strong> This is an American layout with <strong>0</strong> and <strong>00</strong>.</p>
-
-          <p><strong>Step 1:</strong> Enter your bet amount or use the quick chips.</p>
-          <p><strong>Step 2:</strong> Click one or more betting zones on the table (number, dozen, column, or outside bets).</p>
-          <p><strong>Step 3:</strong> Press <strong>Spin</strong> and wait for the final pocket result.</p>
-
-          <p><strong>Bet Types and Payouts:</strong></p>
-          <ul>
-            <li><strong>Straight Number (single number):</strong> 35:1</li>
-            <li><strong>Dozens (1-12, 13-24, 25-36):</strong> 2:1</li>
-            <li><strong>Columns (2:1 buttons):</strong> 2:1</li>
-            <li><strong>Red/Black, Odd/Even, 1-18, 19-36:</strong> 1:1</li>
-          </ul>
-
-          <p><strong>Important:</strong> If the ball lands on <strong>0</strong> or <strong>00</strong>, outside even-money bets lose.</p>
-          <p><strong>Payout Rule:</strong> Winnings return your original stake plus profit in the ratio shown above. If you place multiple bets, each winning bet pays independently in the same spin.</p>
-
-          <p><strong>Quick Tips:</strong> Use outside bets for steadier rounds and straight numbers for high-risk, high-reward shots.</p>
-        </div>
-      </section>
+        <details class="panel how-to">
+          <summary>How to play</summary>
+          <p>Pick your pocket, spin the wheel, and watch momentum decide the round.</p>
+          <div>
+            <div>
+              <h3>A round</h3>
+              <ul>
+                <li>This is an American wheel with <strong>0</strong> and <strong>00</strong>.</li>
+                <li>Enter your bet amount or use the quick bets.</li>
+                <li>Click one or more zones on the table: number, dozen, column, or outside bets.</li>
+                <li>Press <strong>Spin</strong> and wait for the final pocket.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Payouts</h3>
+              <ul>
+                <li><strong>Single number:</strong> 35:1</li>
+                <li><strong>Dozens and columns:</strong> 2:1</li>
+                <li><strong>Red/Black, Odd/Even, 1 to 18, 19 to 36:</strong> 1:1</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Good to know</h3>
+              <ul>
+                <li>If the ball lands on <strong>0</strong> or <strong>00</strong>, outside even-money bets lose.</li>
+                <li>Winnings return your stake plus profit. Each winning bet pays independently.</li>
+                <li>Use outside bets for steadier rounds and single numbers for high-risk, high-reward shots.</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+      </div>
     </main>
   </div>
 
-  <script src="scripts/main.js"></script>
-  <script src="scripts/roulette.js"></script>
+  <script src="scripts/shared/main.js"></script>
+  <script src="scripts/games/roulette.js"></script>
 </body>
 </html>

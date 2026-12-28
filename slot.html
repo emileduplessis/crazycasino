@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/styles.css" />
-  <link rel="stylesheet" href="styles/slot.css?v=20260403" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/shared/styles.css" />
+  <link rel="stylesheet" href="styles/games/slot.css" />
   <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -18,158 +18,138 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
-<main class="main-content"> 
-      <div class="game-page-hero">
-        <h2>Slot</h2>
-        <p>Spin the reels and chain patterns into high-value payouts.</p>
-      </div>
-      <section id="slot-section" class="slot-game">
-        <div class="slot-game-outer">
-          <div class="slot-left-col">
-            <aside class="slot-panel" id="symbolPanel">
-              <h4>Symbol</h4>
-              <p class="panel-subtitle">Value Per Symbol</p>
-              <ul id="symbolValues">
-                <li><span class="symbol-item-label">🍒</span><span class="symbol-item-value"><span class="symbol-credit">0</span> credits</span></li>
-                <li><span class="symbol-item-label">🍉</span><span class="symbol-item-value"><span class="symbol-credit">0</span> credits</span></li>
-                <li><span class="symbol-item-label">🔔</span><span class="symbol-item-value"><span class="symbol-credit">0</span> credits</span></li>
-                <li><span class="symbol-item-label">💎</span><span class="symbol-item-value"><span class="symbol-credit">0</span> credits</span></li>
-                <li><span class="symbol-item-label">7️⃣</span><span class="symbol-item-value"><span class="symbol-credit">0</span> credits</span></li>
-              </ul>
-              <p class="panel-subtitle">Spawn Chance</p>
-              <ul id="chanceValues">
-                <li><span class="symbol-item-label">🍒</span><span class="symbol-item-value symbol-chance">0%</span></li>
-                <li><span class="symbol-item-label">🍉</span><span class="symbol-item-value symbol-chance">0%</span></li>
-                <li><span class="symbol-item-label">🔔</span><span class="symbol-item-value symbol-chance">0%</span></li>
-                <li><span class="symbol-item-label">💎</span><span class="symbol-item-value symbol-chance">0%</span></li>
-                <li><span class="symbol-item-label">7️⃣</span><span class="symbol-item-value symbol-chance">0%</span></li>
-              </ul>
-            </aside>
-          </div>
-
-          <div class="slot-center-col"><div class="slot-grid" id="slotGrid">
+    <script src="scripts/shared/icons.js"></script>
+    <script src="scripts/shared/layout.js"></script>
+    <main class="main-content">
+      <div class="game slot">
+        <div class="side">
+          <section class="panel" id="symbolPanel">
+            <h2 class="panel-title"><span>Symbol</span><span>Value</span><span>Chance</span></h2>
+            <div class="symbol-lists">
+            <ul id="symbolValues">
+              <li><i data-icon="cherry"></i><span class="symbol-credit">0</span></li>
+              <li><i data-icon="melon"></i><span class="symbol-credit">0</span></li>
+              <li><i data-icon="bell"></i><span class="symbol-credit">0</span></li>
+              <li><i data-icon="diamond"></i><span class="symbol-credit">0</span></li>
+              <li><i data-icon="seven"></i><span class="symbol-credit">0</span></li>
+            </ul>
+            <ul id="chanceValues">
+              <li><i data-icon="cherry"></i><span class="symbol-chance">0%</span></li>
+              <li><i data-icon="melon"></i><span class="symbol-chance">0%</span></li>
+              <li><i data-icon="bell"></i><span class="symbol-chance">0%</span></li>
+              <li><i data-icon="diamond"></i><span class="symbol-chance">0%</span></li>
+              <li><i data-icon="seven"></i><span class="symbol-chance">0%</span></li>
+            </ul>
             </div>
-            <div id="win-status">
-              <div id="win-status-placeholder" class="win-status-placeholder">Place your bet and spin! 🎰</div>
-              <div id="win-status-result" style="display:none">
-                <div id="win"></div>
-                <div id="win-credits"></div>
-              </div>
-            </div>
-            <input type="number" id="bet" value="1" min="0.01" class="bet-amount" />
-            <button id="slot-button" onclick="startSpin()">Spin</button>
-            <button id="slot-allin" onclick="document.getElementById('bet').value = credits;">All in</button>
-          </div>
-
-          <div class="slot-right-col" id="rightPanelCol">
-            <aside class="slot-panel" id="patternPanel">
-              <h4>Pattern</h4>
-              <ul class="pattern-rules">
-                <li class="pattern-rule-item">
-                  <div class="pattern-rule-head"><span>3-symbol line</span><span class="pattern-rule-pay">x1</span><button type="button" class="pattern-test-btn" onclick="startPatternTest('line3')">Test</button></div>
-                  <div class="pattern-preview-row">
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-h3"></div></div>
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-v3"></div></div>
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-d3"></div></div>
-                  </div>
-                </li>
-                <li class="pattern-rule-item">
-                  <div class="pattern-rule-head"><span>4-symbol line</span><span class="pattern-rule-pay">x2</span><button type="button" class="pattern-test-btn" onclick="startPatternTest('line4')">Test</button></div>
-                  <div class="pattern-preview-row">
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-h4"></div></div>
-                  </div>
-                </li>
-                <li class="pattern-rule-item">
-                  <div class="pattern-rule-head"><span>5-symbol line</span><span class="pattern-rule-pay">x3</span><button type="button" class="pattern-test-btn" onclick="startPatternTest('line5')">Test</button></div>
-                  <div class="pattern-preview-row">
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-h5"></div></div>
-                  </div>
-                </li>
-                <li class="pattern-rule-item">
-                  <div class="pattern-rule-head"><span>V shape</span><span class="pattern-rule-pay">x4</span><button type="button" class="pattern-test-btn" onclick="startPatternTest('vshape')">Test</button></div>
-                  <div class="pattern-preview-row">
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-vshape"></div></div>
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-vshape-up"></div></div>
-                  </div>
-                </li>
-                <li class="pattern-rule-item">
-                  <div class="pattern-rule-head"><span>X shape</span><span class="pattern-rule-pay">x4</span><button type="button" class="pattern-test-btn" onclick="startPatternTest('xshape')">Test</button></div>
-                  <div class="pattern-preview-row">
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-xshape"></div></div>
-                  </div>
-                </li>
-                <li class="pattern-rule-item">
-                  <div class="pattern-rule-head"><span>Eye shape</span><span class="pattern-rule-pay">x8</span><button type="button" class="pattern-test-btn" onclick="startPatternTest('eyeshape')">Test</button></div>
-                  <div class="pattern-preview-row">
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-eyeshape"></div></div>
-                  </div>
-                </li>
-                <li class="pattern-rule-item">
-                  <div class="pattern-rule-head"><span>Jackpot</span><span class="pattern-rule-pay">x15</span><button type="button" class="pattern-test-btn" onclick="startPatternTest('jackpot')">Test</button></div>
-                  <div class="pattern-preview-row">
-                    <div class="pattern-mini-wrap"><div class="pattern-mini pattern-all"></div></div>
-                  </div>
-                </li>
-              </ul>
-            </aside>
-          </div>
-
-        </div>
-      </section >
-
-      <aside class="slot-how-to-play-panel">
-        <div class="slot-how-layout">
-          <div class="slot-how-to-play">
-            <div class="slot-how-header">
-              <h4>How to Play</h4>
-            </div>
-
-            <div class="slot-how-grid">
-              <section class="slot-how-card">
-                <h5>Quick Steps</h5>
-                <ol>
-                  <li>Choose your bet amount.</li>
-                  <li>Press Spin to start the reels.</li>
-                  <li>Wait for columns to stop left to right.</li>
-                  <li>Review total multiplier and credit gain.</li>
-                </ol>
-              </section>
-
-              <section class="slot-how-card">
-                <h5>Win Rules</h5>
-                <ul>
-                  <li>Match 3 or more identical symbols in valid lines.</li>
-                  <li>Horizontal, vertical, and diagonal lines can all pay.</li>
-                  <li>Symbol base for 3-line payout: fruit x1, 🔔/💎 x2, and <span id="secretPatternToggle7" class="secret-seven-toggle" role="button" tabindex="0" aria-label="Toggle pattern test buttons">7️⃣</span> x7.</li>
-                  <li>Eye shape pays x8 of the symbol base when all required cells match.</li>
-                  <li>Special shapes pay higher multipliers.</li>
-                  <li>Multiple winning patterns stack in one spin.</li>
-                </ul>
-              </section>
-
-              <section class="slot-how-card slot-how-card-wide">
-                <h5>Payout Logic</h5>
-                <ul>
-                  <li>Each pattern pays symbol value x line multiplier.</li>
-                  <li>Pattern multipliers are based on the 3-line base payout.</li>
-                  <li>Extra stacking applies when several patterns hit.</li>
-                  <li>The right panel shows all multiplier types.</li>
-                  <li>Last Spin Breakdown shows exact formula per pattern.</li>
-                </ul>
-              </section>
-            </div>
-          </div>
-
-          <aside class="slot-breakdown-inline" id="breakdownPanel">
-            <h4>Last Spin Breakdown</h4>
+          </section>
+          <section class="panel last-spin" id="breakdownPanel">
+            <h2 class="panel-title">Last spin</h2>
             <div id="win-breakdown-rows"><p class="bd-empty">Spin to see breakdown.</p></div>
-          </aside>
+          </section>
         </div>
-      </aside>
+
+        <section class="panel stage">
+          <h1 class="panel-title">Slot</h1>
+          <div class="slot-grid board" id="slotGrid"></div>
+          <div id="win-status" aria-live="polite">
+            <div id="win-status-placeholder">Place your bet and spin.</div>
+            <div id="win-status-result" style="display:none">
+              <div id="win"></div>
+              <div id="win-credits"></div>
+            </div>
+          </div>
+          <div class="controls" role="group" aria-label="Your bet">
+            <label class="field-box">Bet <input type="number" id="bet" value="1" min="0.01" /></label>
+            <button type="button" id="slot-allin" class="btn" onclick="document.getElementById('bet').value = credits;">All in</button>
+            <button type="button" id="slot-button" class="btn main" onclick="startSpin()">Spin</button>
+          </div>
+        </section>
+
+        <section class="panel" id="patternPanel">
+          <h2 class="panel-title">Patterns</h2>
+          <ul class="pattern-rules">
+            <li>
+              <div class="pattern-preview"><span class="pattern-mini pattern-h3"></span><span class="pattern-mini pattern-v3"></span><span class="pattern-mini pattern-d3"></span></div>
+              <span>3-symbol line</span>
+              <strong class="pattern-rule-pay">x1</strong>
+              <button type="button" class="pattern-test-btn" onclick="startPatternTest('line3')">Test</button>
+            </li>
+            <li>
+              <div class="pattern-preview"><span class="pattern-mini pattern-h4"></span></div>
+              <span>4-symbol line</span>
+              <strong class="pattern-rule-pay">x2</strong>
+              <button type="button" class="pattern-test-btn" onclick="startPatternTest('line4')">Test</button>
+            </li>
+            <li>
+              <div class="pattern-preview"><span class="pattern-mini pattern-h5"></span></div>
+              <span>5-symbol line</span>
+              <strong class="pattern-rule-pay">x3</strong>
+              <button type="button" class="pattern-test-btn" onclick="startPatternTest('line5')">Test</button>
+            </li>
+            <li>
+              <div class="pattern-preview"><span class="pattern-mini pattern-vshape"></span><span class="pattern-mini pattern-vshape-up"></span></div>
+              <span>V shape</span>
+              <strong class="pattern-rule-pay">x4</strong>
+              <button type="button" class="pattern-test-btn" onclick="startPatternTest('vshape')">Test</button>
+            </li>
+            <li>
+              <div class="pattern-preview"><span class="pattern-mini pattern-xshape"></span></div>
+              <span>X shape</span>
+              <strong class="pattern-rule-pay">x4</strong>
+              <button type="button" class="pattern-test-btn" onclick="startPatternTest('xshape')">Test</button>
+            </li>
+            <li>
+              <div class="pattern-preview"><span class="pattern-mini pattern-eyeshape"></span></div>
+              <span>Eye shape</span>
+              <strong class="pattern-rule-pay">x8</strong>
+              <button type="button" class="pattern-test-btn" onclick="startPatternTest('eyeshape')">Test</button>
+            </li>
+            <li>
+              <div class="pattern-preview"><span class="pattern-mini pattern-all"></span></div>
+              <span>Jackpot</span>
+              <strong class="pattern-rule-pay">x15</strong>
+              <button type="button" class="pattern-test-btn" onclick="startPatternTest('jackpot')">Test</button>
+            </li>
+          </ul>
+        </section>
+
+        <details class="panel how-to">
+          <summary>How to play</summary>
+          <div>
+        <div>
+          <h3>Quick steps</h3>
+          <ul>
+            <li>Choose your bet amount.</li>
+            <li>Press Spin to start the reels.</li>
+            <li>Wait for columns to stop left to right.</li>
+            <li>Review total multiplier and credit gain.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Win rules</h3>
+          <ul>
+            <li>Match 3 or more identical symbols in valid lines.</li>
+            <li>Horizontal, vertical, and diagonal lines can all pay.</li>
+            <li>Symbol base for 3-line payout: fruit x0.6, bell and diamond x1.3, and <span id="secretPatternToggle7" class="secret-seven-toggle" role="button" tabindex="0" aria-label="Toggle pattern test buttons"><i data-icon="seven"></i></span> x5.5.</li>
+            <li>Eye shape pays x8 of the symbol base when all required cells match.</li>
+            <li>Multiple winning patterns stack in one spin.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Payout logic</h3>
+          <ul>
+            <li>Each pattern pays symbol value x line multiplier.</li>
+            <li>Pattern multipliers are based on the 3-line base payout.</li>
+            <li>Extra stacking applies when several patterns hit.</li>
+            <li>Last spin shows the exact formula per pattern.</li>
+          </ul>
+        </div>
+          </div>
+        </details>
+      </div>
     </main>
   </div>
-<script src="scripts/main.js?v=20260403"></script>
-  <script src="scripts/slot.js?v=20260403"></script>
+<script src="scripts/shared/main.js"></script>
+  <script src="scripts/games/slot.js"></script>
 </body>
 </html>

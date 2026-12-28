@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crazy Casino</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles/styles.css" />
-    <link rel="stylesheet" href="styles/crash.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles/shared/styles.css" />
+    <link rel="stylesheet" href="styles/games/crash.css" />
     <script>
   (function() {
     if (localStorage.getItem("sidebarCollapsed") === "true") {
@@ -18,137 +18,101 @@
 </head>
 <body>
   <div class="app">
-    <script src="scripts/layout.js"></script>
-<main class="main-content"> 
-      <section id="crash-section" class="crash-section">
-        <div class="crash-hero game-page-hero">
-          <h2>Crash</h2>
+    <script src="scripts/shared/icons.js"></script>
+    <script src="scripts/shared/layout.js"></script>
+    <main class="main-content">
+      <div class="game crash">
+        <div class="side">
+          <section class="panel">
+            <h2 class="panel-title">Autopilot</h2>
+            <label class="check"><input type="checkbox" id="autoBetToggle"> Auto bet</label>
+            <label class="check"><input type="checkbox" id="autoCashoutToggle"> Auto cashout</label>
+            <div class="field">
+              <label for="autoCashoutValue">Cash out at</label>
+              <input type="number" id="autoCashoutValue" value="2.00" min="1.01" step="0.01">
+            </div>
+          </section>
+          <section class="panel" id="fairnessPanel">
+            <h2 class="panel-title">Round data</h2>
+            <div class="fair-row"><span>Round</span><code id="fairRound">-</code></div>
+            <div class="fair-row"><span>Commit</span><code id="fairCommit">-</code></div>
+            <div class="fair-row"><span>Seed</span><code id="fairSeed">-</code></div>
+            <div class="fair-row"><span>Hash</span><code id="fairHash">-</code></div>
+            <div class="fair-row"><span>Crash point</span><code id="fairCrash">-</code></div>
+          </section>
+        </div>
+
+        <section class="panel stage">
+          <h1 class="panel-title">Crash <span id="roundState">Waiting</span></h1>
+          <div id="gameContainer">
+            <canvas id="game" width="400" height="350"></canvas>
+            <p id="currentMultiplier">0.0x</p>
+          </div>
+          <div class="call" id="infoContainer"><span id="messageBox" aria-live="polite">Ready for next round.</span></div>
+          <div class="controls" role="group" aria-label="Your bet">
+            <label class="field-box">Bet <input type="number" id="betAmount" value="1" min="0.01" step="0.01"></label>
+            <div class="picks">
+              <button type="button" class="btn quick-bet-btn" data-bet-add="1">+1</button>
+              <button type="button" class="btn quick-bet-btn" data-bet-add="10">+10</button>
+              <button type="button" class="btn quick-bet-btn" data-bet-mult="2">x2</button>
+              <button type="button" class="btn quick-bet-btn" id="maxBetBtn">Max</button>
+            </div>
+            <button type="button" id="submitBet" class="btn main half">Start round</button>
+            <button type="button" id="takeProfits" class="btn cash half">Take profits</button>
+          </div>
+        </section>
+
+        <div class="side">
+          <section class="panel" id="lastCrashesContainer">
+            <h2 class="panel-title">Round history</h2>
+            <div class="crash-table-header"><span>Crash</span><span>Bet</span><span>Result</span></div>
+            <div id="lastCrashes"></div>
+          </section>
+        </div>
+
+        <details class="panel how-to">
+          <summary>How to play</summary>
           <p>Ride the multiplier curve, react before the explosion, and chain together disciplined exits.</p>
-        </div>
-
-        <div class="game-box crash-box">
-          <div class="crash-layout-grid">
-
-            <div class="crash-controls-grid">
-              <div class="control-card crash-bet-card">
-                <label for="betAmount">Bet Amount</label>
-                <div class="control-inline">
-                  <input type="number" id="betAmount" value="1" min="0.01" step="0.01">
-                  <button type="button" class="quick-bet-btn" id="maxBetBtn">Max</button>
-                </div>
-                <label class="crash-sub-label">Quick Bet</label>
-                <div class="quick-bet-row">
-                  <button type="button" class="quick-bet-btn" data-bet-add="1">+1</button>
-                  <button type="button" class="quick-bet-btn" data-bet-add="10">+10</button>
-                  <button type="button" class="quick-bet-btn" data-bet-mult="2">x2</button>
-                </div>
-              </div>
-
-              <div class="control-card crash-auto-card">
-                <label>Automation</label>
-                <div class="auto-controls">
-                  <label><input type="checkbox" id="autoBetToggle"> Auto Bet</label>
-                  <label><input type="checkbox" id="autoCashoutToggle"> Auto Cashout</label>
-                  <div class="auto-cashout-input">
-                    <span>Target</span>
-                    <input type="number" id="autoCashoutValue" value="2.00" min="1.01" step="0.01">
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="action-buttons crash-action-buttons">
-              <button id="submitBet">Start Round</button>
-              <button id="takeProfits">Take Profits</button>
-            </div>
-
-            <div class="crash-stage-card">
-              <div id="gameContainer">
-                <canvas id="game" width="400" height="350"></canvas>
-                <p id="currentMultiplier">0.0x</p>
-              </div>
-
-              <div id="infoContainer" class="crash-status-grid">
-                <div class="crash-status-card crash-status-wide">
-                  <span class="status-label">Message</span>
-                  <strong id="messageBox">Ready for next round.</strong>
-                </div>
-                <div class="crash-status-card">
-                  <span class="status-label">Round State</span>
-                  <strong id="roundState">Waiting</strong>
-                </div>
-              </div>
-            </div>
-
-            <aside id="lastCrashesContainer" class="crash-history-panel">
-              <div class="panel-header">
-                <h3>Round History</h3>
-              </div>
-              <div class="crash-table-header">
-                <span>Crash</span>
-                <span>Bet</span>
-                <span>Result</span>
-              </div>
-              <div id="lastCrashes"></div>
-            </aside>
-
-            <div id="fairnessPanel" class="crash-fairness-panel">
-              <div class="panel-header">
-                <h3>Round Data</h3>
-              </div>
-              <div class="fair-row"><span>Round</span><code id="fairRound">-</code></div>
-              <div class="fair-row"><span>Commit</span><code id="fairCommit">-</code></div>
-              <div class="fair-row"><span>Seed</span><code id="fairSeed">-</code></div>
-              <div class="fair-row"><span>Hash</span><code id="fairHash">-</code></div>
-              <div class="fair-row"><span>Crash Point</span><code id="fairCrash">-</code></div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <section id="howToPlay" class="crash-info-section info-section">
-        <h3>How to Play Crash</h3>
-        <div class="info-grid crash-info-grid">
           <div>
-            <h4>Goal</h4>
-            <ul>
-              <li>Start the round and watch the multiplier rise from 1.00x.</li>
-              <li>Cash out before the crash to lock in your payout.</li>
-              <li>If the crash hits first, the whole bet is lost.</li>
-            </ul>
+            <div>
+              <h3>Goal</h3>
+              <ul>
+                <li>Start the round and watch the multiplier rise from 1.00x.</li>
+                <li>Cash out before the crash to lock in your payout.</li>
+                <li>If the crash hits first, the whole bet is lost.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Setup</h3>
+              <ul>
+                <li>Enter your wager or use the quick bet shortcuts.</li>
+                <li>Use Max if you want to stake all available credits.</li>
+                <li>Turn on auto bet or auto cashout for repetitive rounds.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>During the round</h3>
+              <ul>
+                <li>Every second increases the potential payout and the risk.</li>
+                <li>Take profits cashes out instantly at the live multiplier.</li>
+                <li>The label above the curve shows whether the round is waiting, counting down, running, or crashed.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Fairness</h3>
+              <ul>
+                <li>Each round generates a fresh seed and public commit.</li>
+                <li>After the round, the seed and resulting hash are revealed.</li>
+                <li>You can verify that the crash point came from the published data.</li>
+              </ul>
+            </div>
           </div>
-          <div>
-            <h4>Setup</h4>
-            <ul>
-              <li>Enter your wager or use the quick bet shortcuts.</li>
-              <li>Use Max if you want to stake all available credits.</li>
-              <li>Enable auto bet or auto cashout for repetitive rounds.</li>
-            </ul>
-          </div>
-          <div>
-            <h4>During the Round</h4>
-            <ul>
-              <li>Every second increases the potential payout and the risk.</li>
-              <li>Take Profits cashes out instantly at the live multiplier.</li>
-              <li>The status strip shows whether the round is waiting, counting down, running, or crashed.</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Fairness</h4>
-            <ul>
-              <li>Each round generates a fresh seed and public commit.</li>
-              <li>After the round, the seed and resulting hash are revealed.</li>
-              <li>You can verify that the crash point came from the published data.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
+        </details>
+      </div>
     </main>
 </div>
 
-  <script src="scripts/main.js"></script>
-  <script src="scripts/crash.js"></script>
+  <script src="scripts/shared/main.js"></script>
+  <script src="scripts/games/crash.js"></script>
 </body>
 </html>

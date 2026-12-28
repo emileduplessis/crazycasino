@@ -1,0 +1,43 @@
+/* Home: the eight games */
+.game-menu {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.game-menu a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 170px;
+    padding: 16px;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.game-menu a:hover {
+    border-color: #55555e;
+    background: var(--surface-2);
+}
+
+.game-menu .icon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: auto;
+    stroke-width: 1.25;
+}
+
+.game-menu strong { font-size: 15px; font-weight: 600; }
+.game-menu span { color: var(--muted); font-size: 13px; }
+.home .note { padding: 8px; }
+
+@media (max-width: 1000px) {
+    .game-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .game-menu a { min-height: 130px; padding: 12px; }
+}
